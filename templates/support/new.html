@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load hunt %}
+{% block title %}ثبت تیکت پشتیبانی | ملویا{% endblock %}
+{% block content %}
+{% hunt_ticket "contact" %}
+<section class="wrap narrow section">
+  <h1 class="page-title">تماس با ما / ثبت تیکت</h1>
+  <p class="muted center">پس از ثبت، یک شماره تیکت دریافت می‌کنید و می‌توانید پاسخ‌ها را با همان شماره و شماره موبایلتان پیگیری کنید. <a href="{% url 'support:track' %}">پیگیری تیکت</a></p>
+  <form class="card form" method="post" novalidate>{% csrf_token %}
+    {{ form.website }}
+    {% for field in form.visible_fields %}<div class="field{% if field.errors %} has-error{% endif %}">{{ field.label_tag }}{{ field }}{% for e in field.errors %}<span class="err">{{ e }}</span>{% endfor %}</div>{% endfor %}
+    <button class="btn btn--gold" type="submit">ثبت تیکت</button>
+  </form>
+</section>
+{% endblock %}

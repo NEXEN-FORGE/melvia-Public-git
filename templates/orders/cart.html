@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% load melvia %}
+{% block title %}سبد خرید | ملویا{% endblock %}
+{% block content %}
+<section class="wrap section">
+  <h1 class="page-title">سبد خرید</h1>
+  {% if lines %}
+  <div class="cart">
+    <div class="cart__lines">
+      {% for l in lines %}
+      <article class="cline">
+        <a class="cline__img" href="{{ l.product.get_absolute_url }}">{% if l.image %}<img src="{{ l.image }}" alt="{{ l.title }}" loading="lazy" decoding="async" width="96" height="96">{% else %}<span class="pcard__ph"><svg><use href="#i-crown"/></svg></span>{% endif %}</a>
+        <div class="cline__info">
+          <a class="cline__name" href="{{ l.product.get_absolute_url }}">{{ l.title }}</a>
+          {% if l.variant %}<span class="muted"><i class="dot" style="background:{{ l.variant.hex_color }}"></i>{{ l.variant.color_name }} · {{ l.variant.get_finish_display }}</span>{% endif %}
+          <span class="price"><strong>{{ l.unit_price|occasion_price:occasion_discount_percent|toman }}</strong>{% if occasion_discount_percent %}<del>{{ l.unit_price|toman }}</del>{% endif %}</span>
+          {% if l.problem %}<span class="warn">{{ l.problem }}</span>{% endif %}
+        </div>
+        <form class="cline__qty" method="post" action="{% url 'orders:update' %}">{% csrf_token %}
+          <input type="hidden" name="key" value="{{ l.key }}">
+          <label class="sr" for="q-{{ forloop.counter }}">تعداد</label>
+          <input id="q-{{ forloop.counter }}" class="input input--qty" type="number" name="qty" value="{{ l.qty }}" min="1" max="20" inputmode="numeric">
+          <button class="btn btn--ghost btn--sm" type="submit">به‌روزرسانی</button>
+          <button class="btn btn--link" type="submit" name="action" value="remove">حذف</button>
+        </form>
+        <div class="cline__total">{{ l.total|occasion_price:occasion_discount_percent|toman }}</div>
+      </article>
+      {% endfor %}
+    </div>
+    <aside class="cart__summary card">
+      <h2>خلاصه سفارش</h2>
+      <form class="coupon" method="post" action="{% url 'orders:coupon' %}">{% csrf_token %}
+        {% if coupon %}
+          <p class="ok">کد <b dir="ltr">{{ coupon.code }}</b> اعمال شده است.</p>
+          <button class="btn btn--link" type="submit" name="remove" value="1">حذف کد</button>
+        {% else %}
+          <input class="input" type="text" name="code" placeholder="کد تخفیف" dir="ltr" autocomplete="off" aria-label="کد تخفیف">
+          <button class="btn btn--ghost" type="submit">اعمال</button>
+        {% endif %}
+      </form>
+      <dl class="totals">
+        <div><dt>جمع کالاها</dt><dd>{{ quote.subtotal|toman }}</dd></div>
+        {% if quote.seasonal_discount %}<div class="disc"><dt>تخفیف مناسبتی (٪{{ occasion_discount_percent|fa }})</dt><dd>−{{ quote.seasonal_discount|toman }}</dd></div>{% endif %}
+        {% if quote.coupon_discount %}<div class="disc"><dt>تخفیف کد {% if coupon %}{{ coupon.code }}{% endif %}</dt><dd>−{{ quote.coupon_discount|toman }}</dd></div>{% endif %}
+        <div><dt>هزینه ارسال</dt><dd>{% if quote.free_shipping %}رایگان{% else %}{{ quote.shipping_fee|toman }}{% endif %}</dd></div>
+        <div class="grand"><dt>مبلغ قابل پرداخت</dt><dd>{{ quote.total|toman }}</dd></div>
+      </dl>
+      {% if quote.remaining_for_free %}<p class="hint">{{ quote.remaining_for_free|toman }} دیگر خرید کنید تا ارسال رایگان شود.</p>{% endif %}
+      {% if blocked %}<p class="warn">ابتدا موجودی کالاهای مشخص‌شده را اصلاح کنید.</p>
+      {% else %}<a class="btn btn--gold btn--block btn--lg" href="{% url 'orders:checkout' %}">ادامه و ثبت سفارش</a>{% endif %}
+    </aside>
+  </div>
+  {% else %}
+  <p class="empty">سبد خرید شما خالی است.</p>
+  <p class="center"><a class="btn btn--gold" href="{% url 'catalog:list' %}">مشاهده محصولات</a></p>
+  {% endif %}
+</section>
+{% endblock %}

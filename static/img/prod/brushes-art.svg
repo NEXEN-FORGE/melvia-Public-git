@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 400" role="img" aria-label="تصویر تزئینی براش‌های آرایشی">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f3e5d7"/><stop offset="1" stop-color="#d8b9a4"/></linearGradient>
+    <linearGradient id="handle" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#9c6b49"/><stop offset=".5" stop-color="#e8c99c"/><stop offset="1" stop-color="#845639"/></linearGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff0ce"/><stop offset=".48" stop-color="#b88d57"/><stop offset="1" stop-color="#f7dfae"/></linearGradient>
+    <linearGradient id="bristle" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#4c3028"/><stop offset=".55" stop-color="#b28a70"/><stop offset="1" stop-color="#ead6c4"/></linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="8"/></filter>
+  </defs>
+  <rect width="560" height="400" rx="30" fill="url(#bg)"/>
+  <ellipse cx="286" cy="330" rx="190" ry="26" fill="#5b3828" opacity=".2" filter="url(#shadow)"/>
+  <g transform="translate(82 40) rotate(-22 65 150)">
+    <rect x="48" y="145" width="23" height="190" rx="11" fill="url(#handle)"/><rect x="45" y="125" width="29" height="38" rx="7" fill="url(#metal)"/><path d="M39 132 Q31 78 48 31 Q60 7 73 31 Q91 80 79 132Z" fill="url(#bristle)" stroke="#7b5848" stroke-width="2"/>
+  </g>
+  <g transform="translate(195 5) rotate(-8 65 170)">
+    <rect x="52" y="150" width="24" height="190" rx="11" fill="url(#handle)"/><rect x="48" y="123" width="32" height="42" rx="7" fill="url(#metal)"/><path d="M40 130 Q35 74 47 24 Q64 -2 82 25 Q96 79 88 130Z" fill="url(#bristle)" stroke="#7b5848" stroke-width="2"/>
+  </g>
+  <g transform="translate(325 28) rotate(12 65 160)">
+    <rect x="49" y="145" width="24" height="190" rx="11" fill="url(#handle)"/><rect x="45" y="119" width="32" height="42" rx="7" fill="url(#metal)"/><path d="M40 126 Q33 79 48 36 Q61 12 77 35 Q91 80 83 126Z" fill="url(#bristle)" stroke="#7b5848" stroke-width="2"/>
+  </g>
+  <g transform="translate(425 85) rotate(24 45 135)">
+    <rect x="36" y="120" width="19" height="155" rx="9" fill="url(#handle)"/><rect x="33" y="99" width="25" height="32" rx="6" fill="url(#metal)"/><path d="M28 103 Q29 60 42 28 Q48 10 60 30 Q70 63 64 103Z" fill="url(#bristle)" stroke="#7b5848" stroke-width="2"/>
+  </g>
+  <circle cx="465" cy="330" r="7" fill="#b98b62" opacity=".65"/><circle cx="95" cy="320" r="5" fill="#b98b62" opacity=".65"/>
+</svg>

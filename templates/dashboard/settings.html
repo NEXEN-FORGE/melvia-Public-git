@@ -1,0 +1,8 @@
+{% extends "dashboard/base.html" %}
+{% block title %}تنظیمات{% endblock %}
+{% block content %}
+<div class="head"><h1>تنظیمات — {{ title }}</h1></div>
+<form class="panel form" method="post">{% csrf_token %}{{ form.non_field_errors }}
+  {% for f in form %}<div class="field{% if f.errors %} has-error{% endif %}">{% if f.field.widget.input_type == "checkbox" %}<label class="check">{{ f }}<span class="check__text">{{ f.label }}</span></label>{% else %}{{ f.label_tag }}{{ f }}{% endif %}{% if f.help_text %}<small>{{ f.help_text }}</small>{% endif %}{% for e in f.errors %}<span class="err">{{ e }}</span>{% endfor %}</div>{% endfor %}
+  <div class="actions"><button class="btn" type="submit" name="action" value="save">ذخیره تنظیمات</button></div></form>
+{% endblock %}

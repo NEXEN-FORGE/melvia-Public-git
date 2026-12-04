@@ -1,0 +1,73 @@
+{% load static %}
+{% for item in homepage_sections %}
+  {% with section=item.section products=item.products %}
+    {% if section.section_type == "wheel" %}
+      <section class="wheel-promo wrap below-fold below-fold--short" aria-label="گردونه شانس">
+        <div class="wheel-promo__disc" aria-hidden="true"></div>
+        <div class="wheel-promo__copy">
+          <h2>{{ section.title }}</h2>
+          {% if section.description %}<p>{{ section.description|linebreaksbr }}</p>{% else %}<p>برای آشنایی با جایزه‌ها و قوانین، وارد گردونه رایگان ملویا شوید.</p>{% endif %}
+          <a class="btn btn--gold" href="#huntbar" data-huntbar-open>{% if section.button_text %}{{ section.button_text }}{% else %}پیدا کردن بلیت‌ها و باز کردن گردونه{% endif %}</a>
+        </div>
+      </section>
+    {% elif section.section_type == "about" %}
+      <section class="section wrap below-fold below-fold--about" aria-labelledby="about-melvia-title">
+        <div class="about-melvia">
+          <div class="about-melvia__copy">
+            <span class="about-melvia__eyebrow">MELVIA</span>
+            <h2 id="about-melvia-title">{{ section.title }}</h2>
+            {% if section.description %}<div class="about-melvia__text">{{ section.description|linebreaksbr }}</div>{% else %}<p>زیبایی، همیشه با شماست. انتخاب‌های آرایشی و مراقبت پوست را در فروشگاه ملویا ببینید.</p>{% endif %}
+            {% if section.button_text %}<a class="btn btn--dark" href="{% if section.destination %}{{ section.destination }}{% else %}{% url 'core:page' 'about' %}{% endif %}">{{ section.button_text }}</a>{% endif %}
+          </div>
+          {% if section.image %}<img class="about-melvia__image" src="{{ section.image.url }}" alt="{{ section.title }}" loading="lazy" decoding="async">{% else %}<img class="about-melvia__image" src="{% static 'img/promo-art.webp' %}" alt="تصویر تزئینی ملویا" loading="lazy" decoding="async">{% endif %}
+          {% if section.secondary_image %}<img class="about-melvia__secondary" src="{{ section.secondary_image.url }}" alt="" loading="lazy" decoding="async">{% endif %}
+          <img class="about-melvia__bow" src="{% static 'img/deco/bow.webp' %}" alt="" aria-hidden="true" loading="lazy" decoding="async">
+        </div>
+      </section>
+    {% else %}
+      <section class="section wrap homepage-section below-fold" aria-labelledby="home-section-{{ section.pk }}">
+        <h2 class="section__title" id="home-section-{{ section.pk }}"><span>{{ section.title }}</span></h2>
+        {% if products %}
+          <div class="grid homepage-products">
+            {% for p in products %}{% include "partials/product_card.html" %}{% endfor %}
+          </div>
+          {% if section.button_text or section.section_type == "sheglam" or section.section_type == "best_sellers" or section.section_type == "top_rated" or section.section_type == "most_discounted" or section.section_type == "favorites" %}
+            <p class="center homepage-section__more">
+              <a class="btn btn--ghost" href="{% if section.destination %}{{ section.destination }}{% elif section.section_type == 'sheglam' and section.brand %}{% url 'catalog:brand' section.brand.slug %}{% elif section.section_type == 'best_sellers' %}{% url 'catalog:list' %}?sort=popular{% elif section.section_type == 'top_rated' %}{% url 'catalog:list' %}?sort=rating{% elif section.section_type == 'most_discounted' %}{% url 'catalog:list' %}?sort=discount{% elif section.section_type == 'favorites' %}{% url 'catalog:favorites' %}{% else %}{% url 'catalog:list' %}{% endif %}">{% if section.button_text %}{{ section.button_text }}{% else %}مشاهده همه محصولات{% endif %}</a>
+            </p>
+          {% endif %}
+        {% else %}
+          <p class="empty homepage-section__empty">{% if section.section_type == "sheglam" %}هنوز محصولی ثبت نشده یا محصول منتشرشده‌ای برای نمایش وجود ندارد. محصولات پیش‌نویس پس از بررسی مدیر نمایش داده می‌شوند.{% elif section.section_type == "best_sellers" %}پس از ثبت سفارش‌های پرداخت‌شده یا تحویل‌شده، پرفروش‌ها در این بخش نمایش داده می‌شوند.{% elif section.section_type == "top_rated" %}محصولاتی که امتیاز بالاتری از نظرهای تأییدشده مشتریان گرفته‌اند اینجا نمایش داده می‌شوند.{% elif section.section_type == "most_discounted" %}وقتی محصول تخفیف‌دار با قیمت قبل و قیمت فعلی ثبت شود، اینجا بر اساس درصد تخفیف نمایش داده می‌شود.{% elif section.section_type == "favorites" %}محصولاتی که بازدیدکنندگان بیشتر به علاقه‌مندی‌هایشان اضافه کرده‌اند اینجا قرار می‌گیرند.{% else %}هنوز محصولی برای نمایش در این بخش انتخاب نشده است.{% endif %}</p>
+        {% endif %}
+      </section>
+    {% endif %}
+  {% endwith %}
+{% endfor %}
+
+<section class="newsletter below-fold below-fold--newsletter" aria-labelledby="nl-title">
+  <img class="newsletter__fl newsletter__fl--l" src="{% static 'img/deco/flowers-bl.webp' %}" alt="" aria-hidden="true" loading="lazy" decoding="async">
+  <img class="newsletter__fl newsletter__fl--r" src="{% static 'img/deco/flowers-br.webp' %}" alt="" aria-hidden="true" loading="lazy" decoding="async">
+  <div class="newsletter__inner">
+    <h2 id="nl-title">با عضویت در خبرنامه، از تازه‌ترین محصولات و پیشنهادهای ملویا باخبر شوید!</h2>
+    <form class="newsletter__form" method="post" action="{% url 'core:newsletter' %}" data-ajax-newsletter>{% csrf_token %}
+      <input type="email" name="email" required placeholder="ایمیل خود را وارد کنید…" aria-label="ایمیل" dir="ltr">
+      <button class="btn btn--cream" type="submit">عضویت</button>
+    </form>
+    <p class="newsletter__msg" data-newsletter-msg role="status"></p>
+  </div>
+</section>
+<section class="section wrap homepage-section homepage-section--paintings below-fold" aria-labelledby="latest-paintings-title">
+  <h2 class="section__title" id="latest-paintings-title"><span>جدیدترین تابلوها</span></h2>
+  {% if latest_board_products %}
+    <div class="grid homepage-products">
+      {% for p in latest_board_products %}{% include "partials/product_card.html" %}{% endfor %}
+    </div>
+    {% if board_category %}
+      <p class="center homepage-section__more">
+        <a class="btn btn--ghost" href="{{ board_category.get_absolute_url }}">مشاهده همه تابلوها</a>
+      </p>
+    {% endif %}
+  {% else %}
+    <p class="empty homepage-section__empty">تابلوی منتشرشده‌ای برای نمایش ثبت نشده است. پس از افزودن و انتشار تابلوها، جدیدترین آثار اینجا نمایش داده می‌شوند.</p>
+  {% endif %}
+</section>

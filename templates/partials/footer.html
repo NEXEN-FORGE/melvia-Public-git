@@ -1,0 +1,45 @@
+<footer class="footer">
+  <div class="footer__lace" aria-hidden="true"></div>
+  <div class="footer__grid wrap">
+    <div class="footer__brand">
+      <a class="logo logo--footer" href="{% url 'core:home' %}"><svg class="logo__crown"><use href="#i-crown"/></svg><span class="logo__word">MELVIA</span><span class="logo__sub">Beauty &amp; Elegance</span></a>
+      <p>زیبایی، همیشه با شماست.</p>
+      <p class="footer__connect-title">ارتباط با ملویا</p>
+      <div class="social">
+        {% if site_cfg.instagram_url %}<a href="{{ site_cfg.instagram_url }}" rel="noopener" target="_blank" aria-label="اینستاگرام"><svg class="ic"><use href="#i-instagram"/></svg></a>{% endif %}
+        {% if site_cfg.telegram_url %}<a href="{{ site_cfg.telegram_url }}" rel="noopener" target="_blank" aria-label="تلگرام"><svg class="ic"><use href="#i-telegram"/></svg></a>{% endif %}
+      </div>
+      {% if site_cfg.support_phone %}<a class="footer__contact" href="tel:{{ site_cfg.support_phone }}" dir="ltr">{{ site_cfg.support_phone }}</a>{% endif %}
+      {% if site_cfg.support_email %}<a class="footer__contact" href="mailto:{{ site_cfg.support_email }}">{{ site_cfg.support_email }}</a>{% endif %}
+      {% if site_cfg.enamad_embed_code %}<div class="footer__trust" aria-label="نشان اعتماد الکترونیکی">{{ site_cfg.enamad_embed_code|safe }}</div>{% endif %}
+    </div>
+    <div class="footer__col">
+      <h4>دسترسی سریع</h4>
+      <a href="{% url 'core:home' %}">صفحه اصلی</a>
+      <a href="{% url 'catalog:list' %}">فروشگاه</a>
+      <a href="{% url 'core:page' 'about' %}">درباره ملویا</a>
+      <a href="{% url 'core:page' 'contact' %}">تماس با ما</a>
+    </div>
+    <div class="footer__col">
+      <h4>خدمات مشتریان</h4>
+      <a href="{% url 'core:page' 'faq' %}">پاسخ به سوالات متداول</a>
+      <a href="{% url 'core:page' 'returns' %}">شرایط بازگشت کالا</a>
+      <a href="{% url 'core:page' 'terms' %}">شرایط و قوانین خرید</a>
+      <a href="{% url 'core:page' 'privacy' %}">حریم خصوصی</a>
+      <a href="{% url 'support:new' %}">ثبت تیکت پشتیبانی</a>
+      <a href="{% url 'support:track' %}">پیگیری تیکت</a>
+    </div>
+    <div class="footer__col">
+      <h4>راهنمای خرید</h4>
+      <a href="{% url 'core:page' 'guide' %}">نحوه ثبت سفارش</a>
+      <a href="{% url 'core:page' 'shipping' %}">شیوه‌های ارسال</a>
+      <a href="{% url 'orders:track' %}">پیگیری سفارش</a>
+    </div>
+  </div>
+  <nav class="footer__partners wrap" aria-label="برندها و دسته‌های پیشنهادی">
+    <a href="/brands/sheglam/">برند SHEGLAM</a>
+    <a href="{% url 'catalog:category' 'makeup-tools' %}">ابزارهای آرایشی</a>
+    <a href="{% url 'catalog:category' 'lip-makeup' %}">آرایش لب</a>
+  </nav>
+  <div class="footer__copy wrap">© {% now "Y" %} ملویا — کلیه حقوق محفوظ است.</div>
+</footer>

@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% load static melvia hunt %}
+{% block title %}ملویا | {{ seasonal_theme.label }}{% endblock %}
+{% block body_class %}page-home{% endblock %}
+{% block head %}
+  <link rel="preload" as="image" href="{% static 'img/hero-model.webp' %}" fetchpriority="high">
+  {% if seasonal_theme.campaign_enabled and banner and banner.image %}<link rel="preload" as="image" href="{{ banner.image.url }}" fetchpriority="high">{% endif %}
+{% endblock %}
+{% block content %}
+{% hunt_ticket "home" %}
+
+{% if seasonal_theme.campaign_enabled %}
+<section class="promo-carousel wrap" aria-label="بنرهای تبلیغاتی ملویا" data-promo-carousel data-interval="5200">
+  <div class="promo-carousel__viewport" data-promo-viewport>
+    <div class="promo-carousel__track" data-promo-track>
+      {% if banners %}
+        {% for item in banners %}
+        <article class="promo-carousel__slide{% if forloop.first %} is-active{% endif %}" data-promo-slide aria-hidden="{% if forloop.first %}false{% else %}true{% endif %}">
+          <a class="promo-carousel__link" href="{{ item.link }}" aria-label="{{ item.title }}؛ {{ item.button_text }}">
+            {% if item.image %}
+              <img class="promo-carousel__image" src="{{ item.image.url }}" alt="{{ item.title }}" width="1800" height="600" {% if forloop.first %}loading="eager" fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async">
+            {% else %}
+              <span class="promo-carousel__fallback" aria-hidden="true">{{ seasonal_theme.emoji }}</span>
+            {% endif %}
+            <span class="promo-carousel__shade" aria-hidden="true"></span>
+            <span class="promo-carousel__content">
+              <span class="promo-carousel__eyebrow">{{ seasonal_theme.label }} در ملویا</span>
+              <span class="promo-carousel__title">{{ item.title|default:seasonal_theme.campaign_title|default:seasonal_theme.banner_title }}</span>
+              {% if item.subtitle or seasonal_theme.campaign_subtitle or seasonal_theme.banner_subtitle %}<span class="promo-carousel__subtitle">{{ item.subtitle|default:seasonal_theme.campaign_subtitle|default:seasonal_theme.banner_subtitle }}</span>{% endif %}
+              {% if seasonal_theme.discount_percent %}<span class="promo-carousel__discount">٪{{ seasonal_theme.discount_percent|fa }} تخفیف مناسبتی</span>{% endif %}
+              <span class="promo-carousel__button">{{ item.button_text|default:seasonal_theme.campaign_button_text|default:"مشاهده پیشنهادها" }} <span aria-hidden="true">←</span></span>
+            </span>
+          </a>
+        </article>
+        {% endfor %}
+      {% else %}
+        <article class="promo-carousel__slide is-active" data-promo-slide aria-hidden="false">
+          <a class="promo-carousel__link promo-carousel__link--fallback" href="{{ seasonal_theme.campaign_destination|default:'/products/' }}" aria-label="مشاهده فروشگاه ملویا">
+            <span class="promo-carousel__fallback" aria-hidden="true">{{ seasonal_theme.emoji }}</span>
+            <span class="promo-carousel__shade" aria-hidden="true"></span>
+            <span class="promo-carousel__content">
+              <span class="promo-carousel__eyebrow">{{ seasonal_theme.label }} در ملویا</span>
+              <span class="promo-carousel__title">{{ seasonal_theme.campaign_title|default:seasonal_theme.banner_title }}</span>
+              <span class="promo-carousel__subtitle">{{ seasonal_theme.campaign_subtitle|default:seasonal_theme.banner_subtitle }}</span>
+              {% if seasonal_theme.discount_percent %}<span class="promo-carousel__discount">٪{{ seasonal_theme.discount_percent|fa }} تخفیف مناسبتی</span>{% endif %}
+              <span class="promo-carousel__button">{{ seasonal_theme.campaign_button_text|default:"مشاهده فروشگاه" }} <span aria-hidden="true">←</span></span>
+            </span>
+          </a>
+        </article>
+      {% endif %}
+    </div>
+  </div>
+  {% if banners|length > 1 %}
+  <div class="promo-carousel__controls" aria-label="کنترل بنرها">
+    <button class="promo-carousel__arrow" type="button" data-promo-prev aria-label="بنر قبلی">‹</button>
+    <div class="promo-carousel__dots" role="group" aria-label="انتخاب بنر">
+      {% for item in banners %}<button type="button" class="promo-carousel__dot{% if forloop.first %} is-active{% endif %}" data-promo-dot="{{ forloop.counter0 }}" aria-label="رفتن به بنر {{ forloop.counter }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"></button>{% endfor %}
+    </div>
+    <button class="promo-carousel__arrow" type="button" data-promo-next aria-label="بنر بعدی">›</button>
+  </div>
+  {% endif %}
+</section>
+{% endif %}
+
+<section class="hero" aria-label="بنر اصلی">
+  <img class="hero__leaf hero__leaf--l" src="{% static 'img/deco/leaves-l.webp' %}" alt="" aria-hidden="true" loading="lazy" decoding="async">
+  <div class="hero__grid">
+    <figure class="hero__model"><img src="{% static 'img/hero-model.webp' %}" alt="مدل آرایش و زیبایی ملویا" width="480" height="340" loading="eager" fetchpriority="high" decoding="async"></figure>
+    <div class="hero__copy">
+      <h1>{{ seasonal_theme.hero_title }}<br><span>{{ seasonal_theme.hero_accent }}</span></h1>
+      <p>{{ seasonal_theme.hero_subtitle }}</p>
+      <a class="btn btn--cream btn--lg" href="{% url 'catalog:list' %}">ورود به فروشگاه <svg class="ic ic--sm"><use href="#i-chev"/></svg></a>
+    </div>
+    <figure class="hero__deer"><img src="{% static 'img/hero-deer.webp' %}" alt="تصویر تزئینی ملویا" width="276" height="340" loading="lazy" decoding="async"></figure>
+  </div>
+</section>
+
+<section class="services wrap below-fold below-fold--short" aria-label="مزایای خرید">
+  <div class="services__item"><svg class="ic ic--xl"><use href="#i-headset"/></svg><div><b>پشتیبانی ویژه</b><small>پاسخ‌گویی از طریق تیکت</small></div></div>
+  <div class="services__item"><svg class="ic ic--xl"><use href="#i-gift"/></svg><div><b>بسته‌بندی شیک</b><small>و خاص</small></div></div>
+  <div class="services__item"><svg class="ic ic--xl"><use href="#i-shield"/></svg><div><b>پرداخت امن</b><small>از روش‌های فعال هنگام تسویه‌حساب</small></div></div>
+  <div class="services__item"><svg class="ic ic--xl"><use href="#i-truck"/></svg><div><b>ارسال سریع</b><small>به سراسر کشور</small></div></div>
+</section>
+
+<section class="section wrap below-fold below-fold--categories" aria-labelledby="cat-title">
+  <h2 class="section__title" id="cat-title"><span>دسته‌بندی‌های محبوب</span></h2>
+  {% if categories %}
+  <ul class="cats">
+    {% for c in categories %}
+    <li><a class="cat" href="{{ c.get_absolute_url }}">
+      <span class="cat__circle">
+        {% if c.image %}<img src="{{ c.image.url }}" alt="" loading="lazy" decoding="async" width="300" height="300">
+        {% elif c.static_image %}<img src="{% static c.static_image %}" alt="" loading="lazy" decoding="async" width="300" height="300">
+        {% elif c.icon_key == "art" %}<svg class="ic ic--xl"><use href="#i-art"/></svg>
+        {% else %}<svg class="ic ic--xl"><use href="#i-{% if c.icon_key == 'nails' %}nails{% else %}lips{% endif %}"/></svg>{% endif %}
+      </span>
+      <span class="cat__name">{{ c.name }}</span></a></li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="empty">هنوز دسته‌بندی‌ای ثبت نشده است.</p>{% endif %}
+  <div class="seasonal-sticker-strip" aria-hidden="true">
+    <div class="seasonal-sticker-strip__copy">
+      <span>{{ seasonal_theme.strip_eyebrow }}</span>
+      <strong>{{ seasonal_theme.strip_title }}</strong>
+    </div>
+    <img src="{% static seasonal_theme.sticker_image %}" width="320" height="180" alt="" loading="lazy" decoding="async">
+  </div>
+</section>
+
+<section class="ad-showcase wrap" aria-label="پیشنهادهای برند و ابزار آرایشی">
+  <a class="ad-card ad-card--sheglam" href="{{ sheglam_url }}" aria-label="معرفی برند شیگلم">
+    <span class="ad-card__copy">
+      <span class="ad-card__eyebrow">BRAND SPOTLIGHT</span>
+      <strong class="ad-card__brand">SHEGLAM</strong>
+      <span class="ad-card__title">دنیای رنگ و آرایش</span>
+      <span class="ad-card__cta">معرفی برند <span aria-hidden="true">←</span></span>
+    </span>
+    {% if sheglam_brand and sheglam_brand.logo %}<img class="ad-card__brand-logo" src="{{ sheglam_brand.logo.url }}" alt="لوگوی {{ sheglam_brand.name }}" width="120" height="120" loading="lazy" decoding="async">{% else %}<span class="ad-card__mark" aria-hidden="true">S</span>{% endif %}
+  </a>
+  <a class="ad-card ad-card--tools" href="{{ tools_url }}" aria-label="مشاهده ابزارهای آرایشی">
+    <span class="ad-card__copy">
+      <span class="ad-card__eyebrow"><svg class="ic" aria-hidden="true"><use href="#i-brush"/></svg> MAKEUP ESSENTIALS</span>
+      <strong class="ad-card__title">ابزارهای آرایشی</strong>
+      <span class="ad-card__description">براش‌ها و ابزارهای کاربردی برای روتین آرایش</span>
+      <span class="ad-card__cta">دیدن ابزارها <span aria-hidden="true">←</span></span>
+    </span>
+    <img src="{% static 'img/promo/makeup-tools.svg' %}" alt="تصویر تزئینی ابزارهای آرایشی ملویا" width="640" height="500" loading="lazy" decoding="async" fetchpriority="low">
+  </a>
+</section>
+
+<div class="home-deferred" data-home-deferred data-url="{% url 'core:home_deferred' %}" aria-live="polite" aria-busy="true">
+  <section class="section wrap home-deferred__placeholder" aria-label="پیشنهادهای ملویا">
+    <h2 class="section__title"><span>پیشنهادهای ویژه ملویا</span></h2>
+    <p class="home-deferred__message">فروشگاه در حال آماده‌سازی پیشنهادهاست…</p>
+    <div class="home-deferred__skeleton" aria-hidden="true">
+      <span></span><span></span><span></span>
+    </div>
+  </section>
+</div>
+
+<section class="contact-invite wrap" aria-labelledby="contact-invite-title">
+  <div class="contact-invite__art" aria-hidden="true">
+    <img src="{% static seasonal_theme.sticker_image %}" width="320" height="180" alt="" loading="lazy" decoding="async">
+    <span>سلام! ما اینجاییم ♡</span>
+  </div>
+  <div class="contact-invite__copy">
+    <span class="contact-invite__eyebrow">ارتباط با ملویا</span>
+    <h2 id="contact-invite-title">سؤالی داری؟ با ما حرف بزن!</h2>
+    <p>برای راهنمایی خرید، پیگیری سفارش یا مطرح‌کردن هر موضوعی، از راه‌های ارتباطی ملویا استفاده کن.</p>
+    <div class="contact-invite__actions">
+      <a class="btn btn--cream" href="{% url 'core:page' 'contact' %}">راه‌های تماس با ما</a>
+      <a class="btn btn--ghost" href="{% url 'support:new' %}">ارسال پیام به پشتیبانی</a>
+      {% if site_cfg.support_phone %}<a class="contact-invite__quick" href="tel:{{ site_cfg.support_phone }}" dir="ltr">{{ site_cfg.support_phone }}</a>{% endif %}
+      {% if site_cfg.support_email %}<a class="contact-invite__quick" href="mailto:{{ site_cfg.support_email }}">{{ site_cfg.support_email }}</a>{% endif %}
+    </div>
+    {% if site_cfg.instagram_url or site_cfg.telegram_url %}
+    <div class="contact-invite__social" aria-label="شبکه‌های اجتماعی ملویا">
+      {% if site_cfg.instagram_url %}<a href="{{ site_cfg.instagram_url }}" target="_blank" rel="noopener">اینستاگرام ملویا</a>{% endif %}
+      {% if site_cfg.telegram_url %}<a href="{{ site_cfg.telegram_url }}" target="_blank" rel="noopener">تلگرام ملویا</a>{% endif %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<noscript>
+  <section class="section wrap">
+    <p class="empty">برای مشاهده همه پیشنهادها، محصولات و جدیدترین تابلوها وارد فروشگاه شوید.</p>
+    <p class="center"><a class="btn btn--ghost" href="{% url 'catalog:list' %}">ورود به فروشگاه</a></p>
+  </section>
+</noscript>
+
+{% endblock %}

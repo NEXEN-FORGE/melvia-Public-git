@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load static melvia %}
+{% block title %}ثبت سفارش | ملویا{% endblock %}
+{% block content %}
+<section class="wrap section">
+  <h1 class="page-title">تکمیل سفارش</h1>
+  <div class="cart">
+    <form class="card form" method="post" novalidate>{% csrf_token %}
+      {{ form.non_field_errors }}
+      {% for field in form.visible_fields %}
+        <div class="field{% if field.errors %} has-error{% endif %}">
+          {% if field.name == "payment_method" %}<span class="label">{{ field.label }}</span>{% elif field.name == "accept_terms" %}<label class="check">{{ field }}<span class="check__text">با <a href="{% url 'core:page' 'terms' %}" target="_blank" rel="noopener">شرایط و قوانین خرید</a> و <a href="{% url 'core:page' 'returns' %}" target="_blank" rel="noopener">شرایط بازگشت کالا</a> موافقم.</span></label>{% else %}{{ field.label_tag }}{% endif %}
+          {% if field.name != "accept_terms" %}{{ field }}{% endif %}
+          {% if field.name == "payment_method" and snappay_offer %}
+            <div class="snappay-offer">
+              <img src="{% static 'img/partners/snappay.webp' %}" alt="Snapp! Pay" width="96" height="96" loading="lazy" decoding="async" fetchpriority="low">
+              <p class="hint"><strong>{{ snappay_offer.title }}</strong><br>{{ snappay_offer.description }}</p>
+            </div>
+          {% endif %}
+          {% for e in field.errors %}<span class="err">{{ e }}</span>{% endfor %}
+        </div>
+      {% endfor %}
+      <p class="hint">درگاه‌های آنلاین فقط پس از تنظیم امن کلیدها در متغیرهای محیطی سرور و فعال‌بودن پذیرنده نمایش داده می‌شوند. پرداخت اسنپ‌پی اعتباری است و فقط در صورت تأیید سرویس امکان انتخاب دارد.</p>
+      <button class="btn btn--gold btn--lg" type="submit">ثبت نهایی سفارش</button>
+    </form>
+    <aside class="cart__summary card">
+      <h2>سفارش شما</h2>
+      <ul class="mini">{% for l in lines %}<li><span>{{ l.title }}{% if l.variant %} · {{ l.variant.color_name }} · {{ l.variant.get_finish_display }}{% endif %} × {{ l.qty|fa }}</span><b>{{ l.total|occasion_price:occasion_discount_percent|toman }}</b></li>{% endfor %}</ul>
+      <dl class="totals">
+        <div><dt>جمع کالاها</dt><dd>{{ quote.subtotal|toman }}</dd></div>
+        {% if quote.seasonal_discount %}<div class="disc"><dt>تخفیف مناسبتی (٪{{ occasion_discount_percent|fa }})</dt><dd>−{{ quote.seasonal_discount|toman }}</dd></div>{% endif %}
+        {% if quote.coupon_discount %}<div class="disc"><dt>تخفیف کد {% if coupon %}{{ coupon.code }}{% endif %}</dt><dd>−{{ quote.coupon_discount|toman }}</dd></div>{% endif %}
+        <div><dt>هزینه ارسال</dt><dd>{% if quote.free_shipping %}رایگان{% else %}{{ quote.shipping_fee|toman }}{% endif %}</dd></div>
+        <div class="grand"><dt>مبلغ نهایی</dt><dd>{{ quote.total|toman }}</dd></div>
+      </dl>
+      <a class="btn btn--link" href="{% url 'orders:cart' %}">بازگشت به سبد خرید</a>
+    </aside>
+  </div>
+</section>
+{% endblock %}

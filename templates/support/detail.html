@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}تیکت {{ ticket.number }} | ملویا{% endblock %}
+{% block content %}
+<section class="wrap narrow section">
+  <h1 class="page-title">{{ ticket.title }}</h1>
+  <p class="center muted">شماره تیکت: <b dir="ltr">{{ ticket.number }}</b> · وضعیت: <b>{{ ticket.get_status_display }}</b></p>
+  <div class="thread">
+    {% for m in messages_list %}
+    <article class="msg msg--{{ m.author_type }}"><header>{% if m.author_type == "staff" %}پشتیبانی ملویا{% else %}شما{% endif %}<small>{{ m.created_at|date:"Y/m/d H:i" }}</small></header><p>{{ m.body|linebreaksbr }}</p></article>
+    {% endfor %}
+  </div>
+  {% if ticket.is_open %}
+  <form class="card form" method="post" action="{% url 'support:reply' ticket.number %}">{% csrf_token %}
+    {{ form.body.label_tag }}{{ form.body }}
+    <button class="btn btn--gold" type="submit">ارسال پاسخ</button>
+  </form>
+  {% else %}<p class="empty">این تیکت بسته شده است.</p>{% endif %}
+</section>
+{% endblock %}

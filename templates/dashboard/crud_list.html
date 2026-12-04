@@ -1,0 +1,16 @@
+{% extends "dashboard/base.html" %}
+{% block title %}{{ crud.title }}{% endblock %}
+{% block content %}
+<div class="head"><h1>{{ crud.title }}</h1>{% if crud.can_create %}<a class="btn" href="{% url 'dashboard:'|add:crud.key|add:'_create' %}">+ افزودن</a>{% endif %}</div>
+{% if crud.search_fields %}<form class="searchbar" method="get"><input name="q" value="{{ q }}" placeholder="جستجو…"><button class="btn btn--ghost" type="submit">جستجو</button></form>{% endif %}
+<div class="tablewrap"><table>
+  <thead><tr>{% for h in headers %}<th>{{ h }}</th>{% endfor %}<th></th></tr></thead>
+  <tbody>
+  {% for obj, cells in rows %}
+    <tr>{% for c in cells %}<td>{{ c }}</td>{% endfor %}
+      <td class="acts"><a href="{% url 'dashboard:'|add:crud.key|add:'_edit' obj.pk %}">ویرایش</a>
+        <form method="post" action="{% url 'dashboard:'|add:crud.key|add:'_delete' obj.pk %}" onsubmit="return confirm('حذف شود؟')">{% csrf_token %}<button class="danger" type="submit">حذف</button></form></td></tr>
+  {% empty %}<tr><td colspan="{{ headers|length|add:1 }}" class="muted">موردی ثبت نشده است.</td></tr>{% endfor %}
+  </tbody></table></div>
+{% if page.paginator.num_pages > 1 %}<div class="pager">{% if page.has_previous %}<a href="?page={{ page.previous_page_number }}{% if q %}&q={{ q }}{% endif %}">قبلی</a>{% endif %}<span>{{ page.number }} / {{ page.paginator.num_pages }}</span>{% if page.has_next %}<a href="?page={{ page.next_page_number }}{% if q %}&q={{ q }}{% endif %}">بعدی</a>{% endif %}</div>{% endif %}
+{% endblock %}

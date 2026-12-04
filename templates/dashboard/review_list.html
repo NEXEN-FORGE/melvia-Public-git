@@ -1,0 +1,8 @@
+{% extends "dashboard/base.html" %}
+{% block title %}نظرات{% endblock %}
+{% block content %}
+<div class="head"><h1>نظرات (تأیید قبل از انتشار)</h1></div>
+{% for r in reviews %}<article class="panel"><b>{{ r.product.name }}</b> · {{ r.rating }}/5 · {{ r.user.first_name|default:r.user.username }} · {% if r.is_approved %}منتشر شده{% else %}<b>در انتظار تأیید</b>{% endif %}<p>{{ r.text }}</p>
+<form method="post" class="inline">{% csrf_token %}<input type="hidden" name="id" value="{{ r.pk }}">{% if not r.is_approved %}<button class="btn" name="action" value="approve" type="submit">تأیید و انتشار</button>{% endif %}<button class="btn btn--ghost danger" name="action" value="reject" type="submit" onclick="return confirm('حذف شود؟')">حذف</button></form></article>
+{% empty %}<p class="muted">نظری ثبت نشده است.</p>{% endfor %}
+{% endblock %}

@@ -1,0 +1,7 @@
+{% load melvia %}<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>رسید {{ order.tracking_code }}</title>
+<style>body{font-family:Tahoma,sans-serif;max-width:340px;margin:1rem auto;color:#000}h1{text-align:center;font-size:1.2rem;margin:.2rem}table{width:100%;border-collapse:collapse;font-size:.85rem}td,th{padding:.25rem;border-bottom:1px dashed #999;text-align:right}.c{text-align:center}.t{font-weight:bold;font-size:1rem}@media print{.np{display:none}}</style></head>
+<body><h1>MELVIA</h1><p class="c">رسید فروش حضوری</p>
+<p>شماره مرجع: <b dir="ltr">{{ order.tracking_code }}</b><br>تاریخ: {{ order.created_at|date:"Y/m/d H:i" }}{% if order.full_name %}<br>مشتری: {{ order.full_name }}{% endif %}<br>پرداخت: {{ order.get_payment_method_display }}</p>
+<table><thead><tr><th>کالا</th><th>تعداد</th><th>مبلغ</th></tr></thead><tbody>{% for i in order.items.all %}<tr><td>{{ i.name }}{% if i.color_name %} ({{ i.color_name }}){% endif %}</td><td>{{ i.quantity|number }}</td><td>{{ i.line_total|toman }}</td></tr>{% endfor %}</tbody></table>
+<p class="t">جمع کل: {{ order.total|toman }}</p><p class="c">از خرید شما سپاسگزاریم</p>
+<p class="c np"><button onclick="window.print()">چاپ</button> <a href="{% url 'dashboard:pos' %}">فروش جدید</a></p></body></html>

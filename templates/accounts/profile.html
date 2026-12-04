@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% load melvia %}
+{% block title %}حساب من | ملویا{% endblock %}
+{% block content %}
+<section class="wrap section account-page">
+  <header class="account-hero">
+    <div class="account-hero__copy">
+      <span class="account-hero__eyebrow">حریم شخصی تو در ملویا</span>
+      <h1 class="page-title">{% if user.first_name %}سلام {{ user.first_name }} عزیز{% else %}به حساب ملویا خوش آمدی{% endif %}</h1>
+      <p>سفارش‌ها، علاقه‌مندی‌ها، نشانی‌های قبلی و اطلاعات حسابت را از اینجا مدیریت کن.</p>
+      <span class="account-phone" dir="ltr">{{ masked_phone }}</span>
+    </div>
+    <div class="account-hero__art" aria-hidden="true">🎀</div>
+  </header>
+
+  <div class="account-stats" aria-label="خلاصه حساب کاربری">
+    <a class="account-stat" href="#my-orders"><span class="account-stat__icon">📦</span><strong>{{ orders_count|fa }}</strong><small>سفارش‌ها</small></a>
+    <a class="account-stat" href="{% url 'catalog:favorites' %}"><span class="account-stat__icon">♡</span><strong>{{ favorites_count|fa }}</strong><small>علاقه‌مندی‌ها</small></a>
+    <a class="account-stat" href="#my-reviews"><span class="account-stat__icon">✧</span><strong>{{ reviews_count|fa }}</strong><small>نظرهای من</small></a>
+  </div>
+
+  <nav class="account-shortcuts" aria-label="میانبرهای حساب کاربری">
+    <a href="{% url 'catalog:favorites' %}"><span>♡</span><b>علاقه‌مندی‌های من</b><small>محصولاتی که ذخیره کرده‌ای</small></a>
+    <a href="#my-orders"><span>▤</span><b>پیگیری سفارش‌ها</b><small>مشاهده وضعیت خریدها</small></a>
+    <a href="{% url 'support:new' %}"><span>✉</span><b>پشتیبانی ملویا</b><small>ثبت درخواست و پرسش</small></a>
+    <a href="#my-reviews"><span>✧</span><b>نظرهای من</b><small>مشاهده نظرهای ثبت‌شده</small></a>
+    <a href="#my-addresses"><span>⌖</span><b>نشانی‌های قبلی</b><small>نشانی‌های سفارش‌های گذشته</small></a>
+    <a href="{% url 'accounts:password_change' %}"><span>⌑</span><b>امنیت حساب</b><small>تغییر رمز عبور</small></a>
+    <a href="{% url 'catalog:list' %}"><span>✿</span><b>ادامه خرید</b><small>دیدن محصولات فروشگاه</small></a>
+  </nav>
+
+  <section class="account-section" aria-labelledby="account-profile-title">
+    <div class="account-section__head"><div><span class="account-section__eyebrow">اطلاعات شخصی</span><h2 id="account-profile-title">پروفایل من</h2></div><span class="account-section__emoji">♕</span></div>
+    <form method="post" class="account-profile-form">{% csrf_token %}
+      {% for field in profile_form %}<div class="field{% if field.errors %} has-error{% endif %}">{{ field.label_tag }}{{ field }}{% for error in field.errors %}<span class="err">{{ error }}</span>{% endfor %}</div>{% endfor %}
+      <div class="account-profile-form__foot"><small class="muted">شماره موبایل برای حفظ امنیت حساب از این بخش قابل تغییر نیست.</small><button class="btn btn--gold" type="submit">ذخیره اطلاعات</button></div>
+    </form>
+  </section>
+
+  <section class="account-section" id="my-favorites" aria-labelledby="my-favorites-title">
+    <div class="account-section__head"><div><span class="account-section__eyebrow">چیزهایی که دوست داری</span><h2 id="my-favorites-title">علاقه‌مندی‌های من</h2></div><a class="account-section__more" href="{% url 'catalog:favorites' %}">مشاهده همه</a></div>
+    {% if favorite_products %}<div class="grid account-favorites-grid">{% for p in favorite_products %}{% include "partials/product_card.html" %}{% endfor %}</div>
+    {% else %}<div class="account-empty"><span>♡</span><p>هنوز محصولی ذخیره نکرده‌ای.</p><a class="btn btn--ghost" href="{% url 'catalog:list' %}">گشت‌وگذار در محصولات</a></div>{% endif %}
+  </section>
+
+  <section class="account-section" id="my-reviews" aria-labelledby="my-reviews-title">
+    <div class="account-section__head"><div><span class="account-section__eyebrow">بازخوردهای تو</span><h2 id="my-reviews-title">نظرهای من</h2></div><span class="account-section__emoji">✧</span></div>
+    {% for review in user_reviews %}
+      <article class="account-review-row">
+        <div><b><a href="{{ review.product.get_absolute_url }}">{{ review.product.name }}</a></b><small>{{ review.created_at|date:"Y/m/d" }}</small></div>
+        <span class="account-review-stars" aria-label="امتیاز {{ review.rating }} از ۵">{% for i in "12345" %}<span class="{% if forloop.counter <= review.rating %}is-on{% endif %}">★</span>{% endfor %}</span>
+        <p>{{ review.text|truncatechars:180 }}</p>
+        <small class="muted">{% if review.is_approved %}منتشر شده{% else %}در انتظار بررسی ملویا{% endif %}</small>
+      </article>
+    {% empty %}<div class="account-empty"><span>✧</span><p>هنوز نظری ثبت نکرده‌ای.</p><small>پس از دریافت محصول می‌توانی تجربه‌ات را ثبت کنی.</small></div>{% endfor %}
+  </section>
+
+  <section class="account-section" id="my-addresses" aria-labelledby="my-addresses-title">
+    <div class="account-section__head"><div><span class="account-section__eyebrow">برای خریدهای بعدی</span><h2 id="my-addresses-title">نشانی‌های استفاده‌شده</h2></div><span class="account-section__emoji">⌖</span></div>
+    {% for address_order in recent_addresses %}
+      <article class="account-address-row">
+        <b>{{ address_order.province }}{% if address_order.city %}، {{ address_order.city }}{% endif %}</b>
+        <p>{{ address_order.address }}</p>
+        {% if address_order.postal_code %}<small>کد پستی: <span dir="ltr">{{ address_order.postal_code }}</span></small>{% endif %}
+        <small class="muted">ثبت‌شده در سفارش {{ address_order.tracking_code }}</small>
+      </article>
+    {% empty %}<div class="account-empty"><span>⌖</span><p>هنوز نشانی‌ای در سفارش‌ها ثبت نشده است.</p></div>{% endfor %}
+    <p class="muted account-address-note">این‌ها نشانی‌های سفارش‌های قبلی تو هستند؛ فعلاً به‌عنوان دفترچه نشانی قابل ویرایش ذخیره نمی‌شوند.</p>
+  </section>
+
+  <section class="account-section" id="my-orders" aria-labelledby="my-orders-title">
+    <div class="account-section__head"><div><span class="account-section__eyebrow">خریدهای تو</span><h2 id="my-orders-title">سفارش‌های اخیر</h2></div><a class="account-section__more" href="{% url 'orders:track' %}">پیگیری سفارش</a></div>
+    {% for o in orders %}
+      <article class="account-order-row"><div class="account-order-row__main"><b dir="ltr">{{ o.tracking_code }}</b><small>{{ o.created_at|date:"Y/m/d" }}</small><small>{% for i in o.items.all %}{{ i.name }}{% if not forloop.last %}، {% endif %}{% endfor %}</small></div><div class="account-order-row__side"><span class="status status--{{ o.status }}">{{ o.get_status_display }}</span><strong>{{ o.total|toman }}</strong></div></article>
+    {% empty %}<div class="account-empty"><span>📦</span><p>هنوز سفارشی ثبت نکرده‌ای.</p><a class="btn btn--ghost" href="{% url 'catalog:list' %}">مشاهده محصولات</a></div>{% endfor %}
+  </section>
+
+  <section class="account-section" id="my-support" aria-labelledby="my-support-title">
+    <div class="account-section__head"><div><span class="account-section__eyebrow">همیشه کنار تو</span><h2 id="my-support-title">درخواست‌های پشتیبانی</h2></div><a class="account-section__more" href="{% url 'support:track' %}">پیگیری تیکت</a></div>
+    {% for ticket in tickets %}<a class="account-ticket-row" href="{% url 'support:track' %}"><span><b dir="ltr">{{ ticket.number }}</b><small>{{ ticket.title }}</small></span><span class="status status--{{ ticket.status }}">{{ ticket.get_status_display }}</span></a>
+    {% empty %}<p class="muted">درخواستی برای این شماره موبایل ثبت نشده است.</p>{% endfor %}
+    <a class="account-support-link" href="{% url 'support:new' %}">ثبت درخواست جدید برای پشتیبانی ←</a>
+  </section>
+
+  <section class="account-section account-security-note">
+    <div class="account-section__head"><div><span class="account-section__eyebrow">حریم خصوصی</span><h2>امنیت حساب تو</h2></div><span class="account-section__emoji">♡</span></div>
+    <p class="muted">علاقه‌مندی‌ها، سفارش‌ها، نشانی‌های قبلی و نظرها فقط پس از ورود به همین حساب نمایش داده می‌شوند. رمز عبورت را در اختیار دیگران نگذار.</p>
+    <a class="account-section__more" href="{% url 'accounts:password_change' %}">تغییر رمز عبور ←</a>
+  </section>
+  {% if user.is_staff %}<div class="account-admin-link"><a class="btn btn--gold" href="{% url 'dashboard:home' %}">ورود به پنل مدیریت</a></div>{% endif %}
+  <footer class="account-quiet-exit"><span>از بودن تو در ملویا خوشحالیم.</span><form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button type="submit">خروج از حساب</button></form></footer>
+</section>
+{% endblock %}

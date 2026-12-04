@@ -1,0 +1,65 @@
+{% load static melvia %}<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}پنل مدیریت{% endblock %} | ملویا</title>
+  <meta name="robots" content="noindex,nofollow">
+  {% if FONTS_CDN %}<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700&display=swap">{% endif %}
+  <script>(function(){try{var v=localStorage.getItem("melvia-dashboard-theme");if(v==="dark"||v==="light"){document.documentElement.setAttribute("data-admin-theme",v);}}catch(e){}})();</script>
+  <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+</head>
+<body>
+<header class="dtop">
+  <button class="dburger" type="button" aria-label="منو" aria-expanded="false" data-dside-toggle>☰</button>
+  <a class="dbrand" href="{% url 'dashboard:home' %}">MELVIA <small>پنل مدیریت</small></a>
+  <span class="dgrow"></span>
+  <button class="dlink dtheme-toggle" id="admin-theme-toggle" type="button" aria-pressed="false" title="تغییر تم پنل"><span data-admin-theme-icon aria-hidden="true">☾</span><span data-admin-theme-label>تم تاریک</span></button>
+  <a class="dlink" href="{% url 'core:home' %}" target="_blank" rel="noopener">مشاهده سایت</a>
+  {% if user.is_superuser %}<a class="dlink dlink--superuser" href="{% url 'admin:auth_user_change' user.pk %}" title="تغییر نام کاربری و رمز عبور مدیر اصلی">SUPER USER</a>{% endif %}
+  <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="dlink" type="submit">خروج ({{ user.get_username }})</button></form>
+</header>
+<div class="dlayout">
+  <aside class="dside" id="dside">
+    <nav>
+      <a href="{% url 'dashboard:home' %}" class="{% if nav == 'home' %}on{% endif %}">داشبورد</a>
+      <div class="dgroup">فروش</div>
+      <a href="{% url 'dashboard:order_list' %}" class="{% if nav == 'orders' %}on{% endif %}">سفارش‌ها</a>
+      <a href="{% url 'dashboard:pos' %}" class="{% if nav == 'pos' %}on{% endif %}">فروش حضوری (POS)</a>
+      <a href="{% url 'dashboard:coupon_list' %}" class="{% if nav == 'coupon' %}on{% endif %}">کدهای تخفیف</a>
+      <a href="{% url 'dashboard:reports' %}" class="{% if nav == 'reports' %}on{% endif %}">گزارش فروش</a>
+      <div class="dgroup">کاتالوگ</div>
+      <a href="{% url 'dashboard:product_list' %}" class="{% if nav == 'product' %}on{% endif %}">محصولات، رنگ‌ها و تصاویر</a>
+      <a href="{% url 'dashboard:brand_list' %}" class="{% if nav == 'brand' %}on{% endif %}">برندها</a>
+      <a href="{% url 'dashboard:category_list' %}" class="{% if nav == 'category' %}on{% endif %}">دسته‌بندی‌ها</a>
+      <a href="{% url 'dashboard:collection_list' %}" class="{% if nav == 'collection' %}on{% endif %}">مجموعه محصولات</a>
+      <a href="{% url 'dashboard:home_section_list' %}" class="{% if nav == 'home_section' %}on{% endif %}">مدیریت بخش‌های صفحه اصلی</a>
+      <a href="{% url 'dashboard:inventory' %}" class="{% if nav == 'inventory' %}on{% endif %}">انبار</a>
+      <a href="{% url 'dashboard:review_list' %}" class="{% if nav == 'reviews' %}on{% endif %}">نظرات</a>
+      <div class="dgroup">مشتریان</div>
+      <a href="{% url 'dashboard:customer_list' %}" class="{% if nav == 'customers' %}on{% endif %}">مشتریان</a>
+      <a href="{% url 'dashboard:ticket_list' %}" class="{% if nav == 'tickets' %}on{% endif %}">تیکت‌های پشتیبانی</a>
+      <a href="{% url 'dashboard:newsletter_list' %}" class="{% if nav == 'newsletter' %}on{% endif %}">خبرنامه</a>
+      <div class="dgroup">بازاریابی</div>
+      <a href="{% url 'dashboard:banner_list' %}" class="{% if nav == 'banner' %}on{% endif %}">بنرهای صفحه اصلی</a>
+      <a href="{% url 'dashboard:prize_list' %}" class="{% if nav == 'prize' %}on{% endif %}">جوایز گردونه</a>
+      <a href="{% url 'dashboard:wheel_spins' %}" class="{% if nav == 'spins' %}on{% endif %}">نتایج گردونه</a>
+      {% if user.is_superuser %}
+      <div class="dgroup">تنظیمات</div>
+      <a href="{% url 'dashboard:settings' 'shipping' %}" class="{% if nav == 'settings-shipping' %}on{% endif %}">ارسال و موجودی</a>
+      <a href="{% url 'dashboard:settings' 'popup' %}" class="{% if nav == 'settings-popup' %}on{% endif %}">پاپ‌آپ</a>
+      <a href="{% url 'dashboard:settings' 'general' %}" class="{% if nav == 'settings-general' %}on{% endif %}">اطلاعات تماس و عمومی</a>
+      <a href="{% url 'dashboard:integrations' %}" class="{% if nav == 'settings-integrations' %}on{% endif %}">APIها و درگاه‌ها</a>
+      <a href="{% url 'dashboard:appearance' %}" class="{% if nav == 'appearance' %}on{% endif %}">ظاهر مناسبتی سایت</a>
+      <a href="{% url 'dashboard:backup_latest_download' %}">دانلود آخرین بکاپ</a>
+      {% endif %}
+    </nav>
+  </aside>
+  <main class="dmain">
+    {% if messages %}{% for m in messages %}<div class="dflash dflash--{{ m.tags }}">{{ m }}</div>{% endfor %}{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+<script src="{% static 'js/dashboard.js' %}" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

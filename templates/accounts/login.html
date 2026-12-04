@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}ورود به حساب | ملویا{% endblock %}
+{% block content %}
+<section class="wrap narrow section">
+  <h1 class="page-title">ورود به حساب ملویا</h1>
+  <p class="muted account-login-hint">برای ورود، هر دو مورد شماره موبایل و رمز عبور لازم است. کد پیامک فقط هنگام تأیید ثبت‌نام یا بازیابی رمز استفاده می‌شود.</p>
+  <form class="card form account-login-form" method="post" autocomplete="on">{% csrf_token %}
+    {{ form.non_field_errors }}
+    <div class="field{% if form.username.errors %} has-error{% endif %}">
+      {{ form.username.label_tag }}{{ form.username }}
+      {% for e in form.username.errors %}<span class="err">{{ e }}</span>{% endfor %}
+    </div>
+    <div class="field{% if form.password.errors %} has-error{% endif %}">
+      {{ form.password.label_tag }}{{ form.password }}
+      {% for e in form.password.errors %}<span class="err">{{ e }}</span>{% endfor %}
+    </div>
+    <div class="field"><label class="check">{{ form.remember_me }}<span class="check__text">{{ form.remember_me.label }}</span></label></div>
+    <input type="hidden" name="next" value="{{ next }}">
+    {% if recaptcha_site_key %}
+    <div class="g-recaptcha" data-sitekey="{{ recaptcha_site_key }}"></div>
+    <script src="https://www.google.com/recaptcha/api.js?hl=fa" async defer></script>
+    {% endif %}
+    <button class="btn btn--gold" type="submit">ورود با رمز عبور</button>
+    <p class="muted"><a href="{% url 'accounts:password_reset_request' %}">رمز عبور را فراموش کرده‌ام</a></p>
+    <p class="muted">حساب ندارید؟ <a href="{% url 'accounts:register' %}">ثبت‌نام و تأیید شماره موبایل</a></p>
+  </form>
+</section>
+{% endblock %}

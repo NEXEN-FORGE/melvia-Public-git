@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}علاقه‌مندی‌ها | ملویا{% endblock %}
+{% block content %}
+<section class="wrap section">
+  <h1 class="page-title">علاقه‌مندی‌ها</h1>
+  {% if products %}<div class="grid">{% for p in products %}{% include "partials/product_card.html" %}{% endfor %}</div>
+  {% else %}<p class="empty">هنوز محصولی را به علاقه‌مندی‌ها اضافه نکرده‌اید.</p>{% endif %}
+</section>
+{% endblock %}

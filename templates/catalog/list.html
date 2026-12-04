@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% load hunt %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block content %}
+{% hunt_ticket "shop" %}
+<section class="wrap section" id="catalog-view" data-catalog-view aria-busy="false">
+  {% include "catalog/partials/listing.html" %}
+</section>
+{% endblock %}

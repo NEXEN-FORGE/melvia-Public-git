@@ -1,0 +1,15 @@
+<fieldset class="variant formset-row" data-formset-row>
+  {{ fs.non_field_errors }}
+  {% for f in fs.visible_fields %}
+    {% if f.name != "DELETE" %}
+      <div class="field{% if f.errors %} has-error{% endif %}">
+        {{ f.label_tag }}{{ f }}
+        {% if f.help_text %}<small>{{ f.help_text }}</small>{% endif %}
+        {% for e in f.errors %}<span class="err">{{ e }}</span>{% endfor %}
+      </div>
+    {% endif %}
+  {% endfor %}
+  {% if fs.DELETE %}<span class="formset-delete-field">{{ fs.DELETE }}</span>{% endif %}
+  {% for h in fs.hidden_fields %}{{ h }}{% endfor %}
+  <button class="btn btn--ghost formset-remove" type="button" data-formset-remove>حذف این ردیف</button>
+</fieldset>

@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% load static hunt %}
+{% block title %}{{ page.title }} | ملویا{% endblock %}
+{% block content %}
+{% if key == "about" %}{% hunt_ticket "about" %}{% endif %}
+{% if key == "contact" %}
+<section class="contact-page wrap section" aria-labelledby="contact-page-title">
+  <div class="contact-page__hero">
+    <div class="contact-page__intro">
+      <span class="contact-page__eyebrow">ارتباط دوستانه، پاسخ‌گویی شفاف</span>
+      <h1 class="page-title" id="contact-page-title">{{ page.title }}</h1>
+      {% for para in page.paragraphs %}<p>{{ para }}</p>{% endfor %}
+    </div>
+    <img class="contact-page__sticker" src="{% static seasonal_theme.sticker_image %}" width="320" height="180" alt="" loading="lazy" decoding="async" aria-hidden="true">
+  </div>
+
+  <div class="contact-page__grid">
+    <section class="contact-card contact-card--main">
+      <span class="contact-card__icon" aria-hidden="true">♡</span>
+      <h2>راه‌های ارتباط با ما</h2>
+      {% if site_cfg.support_phone or site_cfg.business_phone or site_cfg.support_email %}
+        <div class="contact-methods">
+          {% if site_cfg.support_phone %}<a class="contact-method" href="tel:{{ site_cfg.support_phone }}"><span class="contact-method__icon" aria-hidden="true">☎</span><span><small>تلفن پشتیبانی</small><strong dir="ltr">{{ site_cfg.support_phone }}</strong></span></a>{% endif %}
+          {% if site_cfg.business_phone %}<a class="contact-method" href="tel:{{ site_cfg.business_phone }}"><span class="contact-method__icon" aria-hidden="true">⌕</span><span><small>تلفن ثابت</small><strong dir="ltr">{{ site_cfg.business_phone }}</strong></span></a>{% endif %}
+          {% if site_cfg.support_email %}<a class="contact-method" href="mailto:{{ site_cfg.support_email }}"><span class="contact-method__icon" aria-hidden="true">✉</span><span><small>ایمیل پشتیبانی</small><strong>{{ site_cfg.support_email }}</strong></span></a>{% endif %}
+        </div>
+      {% else %}
+        <p class="contact-card__note">راه‌های تماس مستقیم در حال تکمیل است. برای ارتباط با ملویا می‌توانی از فرم پشتیبانی آنلاین استفاده کنی.</p>
+      {% endif %}
+      {% if site_cfg.support_hours %}<p class="contact-card__hours"><strong>ساعات پاسخ‌گویی:</strong> {{ site_cfg.support_hours }}</p>{% endif %}
+      {% if site_cfg.legal_business_name or site_cfg.business_address or site_cfg.business_postal_code %}
+      <div class="contact-address">
+        {% if site_cfg.legal_business_name %}<p><strong>مسئول پاسخ‌گو:</strong> {{ site_cfg.legal_business_name }}</p>{% endif %}
+        {% if site_cfg.business_address %}<p><strong>نشانی:</strong> {{ site_cfg.business_address }}</p>{% endif %}
+        {% if site_cfg.business_postal_code %}<p><strong>کد پستی:</strong> <span dir="ltr">{{ site_cfg.business_postal_code }}</span></p>{% endif %}
+      </div>
+      {% endif %}
+    </section>
+
+    <section class="contact-card contact-card--help">
+      <span class="contact-card__spark" aria-hidden="true">✦</span>
+      <h2>برای چه کاری پیام می‌دهی؟</h2>
+      <p>برای پرسش درباره محصولات، راهنمایی خرید، اعلام مشکل یا پیگیری سفارش، درخواستت را ثبت کن تا از همان مسیر پیگیری شود.</p>
+      <div class="contact-card__actions">
+        <a class="btn btn--gold btn--block" href="{% url 'support:new' %}">ارسال پیام به پشتیبانی</a>
+        <a class="btn btn--ghost btn--block" href="{% url 'support:track' %}">پیگیری درخواست پشتیبانی</a>
+        <a class="btn btn--ghost btn--block" href="{% url 'orders:track' %}">پیگیری سفارش</a>
+      </div>
+      {% if site_cfg.instagram_url or site_cfg.telegram_url %}
+      <div class="contact-socials">
+        <strong>ملویا در شبکه‌های اجتماعی</strong>
+        {% if site_cfg.instagram_url %}<a href="{{ site_cfg.instagram_url }}" target="_blank" rel="noopener">اینستاگرام</a>{% endif %}
+        {% if site_cfg.telegram_url %}<a href="{{ site_cfg.telegram_url }}" target="_blank" rel="noopener">تلگرام</a>{% endif %}
+      </div>
+      {% endif %}
+    </section>
+  </div>
+</section>
+{% else %}
+<section class="wrap narrow section">
+  <h1 class="page-title">{{ page.title }}</h1>
+  <div class="prose">
+    {% for para in page.paragraphs %}<p>{{ para }}</p>{% endfor %}
+    {% for section in page.sections %}
+      <section class="policy-section">
+        <h2>{{ section.title }}</h2>
+        {% for para in section.paragraphs %}<p>{{ para }}</p>{% endfor %}
+      </section>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

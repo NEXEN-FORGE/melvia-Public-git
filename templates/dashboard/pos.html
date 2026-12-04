@@ -1,0 +1,23 @@
+{% extends "dashboard/base.html" %}
+{% load melvia %}
+{% block title %}فروش حضوری{% endblock %}
+{% block content %}
+<div class="head"><h1>فروش حضوری (POS)</h1></div>
+<div class="two pos">
+  <div class="panel"><h2>انتخاب کالا</h2>
+    <input id="pos-search" class="input" placeholder="جستجوی نام یا SKU…" autocomplete="off">
+    <ul id="pos-products" class="poslist"></ul>
+  </div>
+  <form class="panel form" method="post" id="pos-form">{% csrf_token %}
+    <h2>فاکتور</h2>
+    <table id="pos-lines"><thead><tr><th>کالا</th><th>تعداد</th><th>جمع</th><th></th></tr></thead><tbody></tbody></table>
+    <p class="grand">مبلغ کل: <b id="pos-total">۰</b> تومان</p>
+    <div class="field"><label>نام مشتری (اختیاری)</label><input class="input" name="full_name" maxlength="120"></div>
+    <div class="field"><label>موبایل مشتری (اختیاری)</label><input class="input" name="phone" dir="ltr" inputmode="tel" maxlength="20"></div>
+    <div class="field"><label>روش پرداخت</label><select class="input" name="payment_method">{% for k, v in methods %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></div>
+    <input type="hidden" name="items_json" id="items-json">
+    <button class="btn" type="submit" id="pos-submit" disabled>ثبت فروش و صدور رسید</button>
+  </form>
+</div>
+{{ products|json_script:"pos-data" }}
+{% endblock %}

@@ -1,0 +1,32 @@
+{% load melvia %}
+<article class="pcard">
+  {% if request.user.is_authenticated %}
+  <form class="pcard__fav" method="post" action="{% url 'catalog:toggle_favorite' p.pk %}" data-ajax-fav>{% csrf_token %}
+    <button type="submit" class="fav{% if p.pk in fav_ids %} is-on{% endif %}" aria-label="افزودن به علاقه‌مندی‌ها"><svg class="ic"><use href="#i-heart"/></svg></button>
+  </form>
+  {% endif %}
+  <a class="pcard__img" href="{{ p.get_absolute_url }}">
+    {% if p.image %}<img src="{{ p.image.url }}" alt="{{ p.name }}" loading="lazy" decoding="async" width="480" height="480">{% else %}<span class="pcard__ph"><svg><use href="#i-crown"/></svg></span>{% endif %}
+    {% if p.discount_percent or occasion_discount_percent %}<span class="badge">{% if p.discount_percent %}٪{{ p.discount_percent|fa }} تخفیف{% endif %}{% if p.discount_percent and occasion_discount_percent %} · {% endif %}{% if occasion_discount_percent %}٪{{ occasion_discount_percent|fa }} تخفیف مناسبتی{% endif %}</span>{% endif %}
+  </a>
+  <div class="pcard__body">
+    <span class="pcard__cat">{% if p.brand %}{{ p.brand.name }} · {% endif %}{{ p.category.name }}</span>
+    {% if p.average_rating and p.review_count %}<span class="pcard__rating" aria-label="امتیاز {{ p.average_rating|floatformat:1 }} از ۵">★ {{ p.average_rating|floatformat:1 }} <small>({{ p.review_count }})</small></span>{% endif %}
+    <h3 class="pcard__name"><a href="{{ p.get_absolute_url }}">{{ p.name }}</a></h3>
+    <div class="price"><strong>{{ p.price|occasion_price:occasion_discount_percent|toman }}</strong>{% if occasion_discount_percent %}<del>{{ p.price|toman }}</del>{% elif p.compare_price %}<del>{{ p.compare_price|toman }}</del>{% endif %}</div>
+    <p class="product-updated" title="{{ p.updated_at|date:'Y/m/d' }}">آخرین تغییر: {{ p.updated_at|coarse_timesince }}</p>
+    <div class="stock {% if p.in_stock %}stock--in{% else %}stock--out{% endif %}">
+      {% if not p.in_stock %}ناموجود{% elif p.total_stock <= site_cfg.low_stock_threshold %}تنها {{ p.total_stock|fa }} عدد باقی مانده{% else %}موجود{% endif %}
+    </div>
+    {% if not p.in_stock %}
+      <button class="btn btn--ghost btn--block" type="button" disabled>ناموجود</button>
+    {% elif not request.user.is_authenticated %}
+      <a class="btn btn--ghost btn--block" href="{% url 'accounts:login' %}?next={{ p.get_absolute_url|urlencode }}">برای خرید وارد حساب شو</a>
+    {% elif p.has_variants %}
+      <a class="btn btn--ghost btn--block" href="{{ p.get_absolute_url }}">انتخاب رنگ <svg class="ic ic--sm"><use href="#i-chev"/></svg></a>
+    {% else %}
+      <form method="post" action="{% url 'orders:add' p.pk %}" data-ajax-cart>{% csrf_token %}<input type="hidden" name="qty" value="1">
+        <button class="btn btn--ghost btn--block" type="submit">افزودن به سبد <svg class="ic ic--sm"><use href="#i-chev"/></svg></button></form>
+    {% endif %}
+  </div>
+</article>

@@ -1,0 +1,39 @@
+{% load static %}<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#123747">
+  <meta name="robots" content="noindex,nofollow">
+  <title>خوش آمدی به ملویا</title>
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+</head>
+<body class="theme--summer welcome-gate-page">
+  <main class="welcome-gate-shell">
+    <section class="welcome-game welcome-game--standalone" role="dialog" aria-modal="true" aria-labelledby="welcome-game-title" aria-describedby="welcome-game-description">
+      <div class="welcome-game__card">
+        <div class="welcome-game__brand"><span aria-hidden="true">✦</span> MELVIA <span aria-hidden="true">✦</span></div>
+        <div class="welcome-game__ornament" aria-hidden="true">✧</div>
+        <p class="welcome-game__eyebrow">پنجرهٔ خوش‌آمدگویی ملویا</p>
+        <h1 id="welcome-game-title">قبل از ورود، یه بازی کوچولو! ✨</h1>
+        <p id="welcome-game-description" class="welcome-game__description">نگین درخشان رو بین سه نشانه پیدا کن و روی اون بزن.</p>
+        {% if error_message %}<p class="welcome-game__feedback welcome-game__feedback--error" role="alert">{{ error_message }}</p>{% else %}<p class="welcome-game__feedback" role="status">روی نگین درخشان بزن تا وارد ملویا بشی.</p>{% endif %}
+        <form class="welcome-game__form" method="post" action="{% url 'core:welcome_verify' %}">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ next_url }}">
+          <input type="hidden" name="challenge_id" value="{{ challenge_id }}">
+          <div class="welcome-game__choices" aria-label="سه نشانه برای انتخاب">
+            {% for choice in choices %}
+              <button class="welcome-game__choice" type="submit" name="choice" value="{{ choice.value }}">
+                <span aria-hidden="true">{{ choice.icon }}</span>
+                <small>{{ choice.label }}</small>
+              </button>
+            {% endfor %}
+          </div>
+        </form>
+        <p class="welcome-game__note">برای دیدن بخش‌های سایت، اول این بازی کوتاه رو انجام بده. 💛</p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

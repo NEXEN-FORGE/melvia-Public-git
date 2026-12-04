@@ -1,0 +1,13 @@
+{% extends "dashboard/base.html" %}
+{% load melvia %}
+{% block title %}انبار{% endblock %}
+{% block content %}
+<div class="head"><h1>انبار</h1></div>
+<div class="tablewrap"><table><thead><tr><th>کالا</th><th>SKU</th><th>موجودی</th><th>اصلاح موجودی</th></tr></thead><tbody>
+{% for r in rows %}<tr class="{% if r.stock <= threshold %}low{% endif %}"><td>{{ r.name }}</td><td dir="ltr">{{ r.sku }}</td><td><b>{{ r.stock|number }}</b>{% if r.stock <= threshold %} <small>(کم)</small>{% endif %}</td>
+<td><form method="post" class="inline">{% csrf_token %}<input type="hidden" name="target" value="{{ r.target }}"><input name="delta" type="number" placeholder="+۵ یا ‎−۲" required style="width:6rem"><input name="note" placeholder="یادداشت" maxlength="200"><button class="btn btn--ghost" type="submit">ثبت</button></form></td></tr>
+{% empty %}<tr><td colspan="4" class="muted">محصولی ثبت نشده است.</td></tr>{% endfor %}</tbody></table></div>
+<div class="panel"><h2>آخرین گردش‌های انبار</h2><div class="tablewrap"><table><thead><tr><th>زمان</th><th>کالا</th><th>تغییر</th><th>دلیل</th><th>مرجع</th></tr></thead><tbody>
+{% for m in movements %}<tr><td>{{ m.created_at|date:"Y/m/d H:i" }}</td><td>{{ m.product.name }}{% if m.variant %} — {{ m.variant.color_name }} · {{ m.variant.get_finish_display }}{% endif %}</td><td dir="ltr">{{ m.delta }}</td><td>{{ m.get_reason_display }}</td><td dir="ltr">{{ m.reference|default:m.note }}</td></tr>
+{% empty %}<tr><td colspan="5" class="muted">گردشی ثبت نشده است.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

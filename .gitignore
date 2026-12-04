@@ -1,0 +1,53 @@
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+secrets/
+credentials/
+
+# Local databases, uploads, backups and runtime data
+*.sqlite3
+*.sqlite3-journal
+*.db
+media/
+uploads/
+database/
+backups/
+*.bak
+*.dump
+*.sql
+*.log
+logs/
+
+# Python / virtual environments
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Collected/build assets (keep source assets under static/)
+staticfiles/
+public/static/
+node_modules/
+dist/
+build/
+*.zip
+*.tar.gz
+
+# IDE and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

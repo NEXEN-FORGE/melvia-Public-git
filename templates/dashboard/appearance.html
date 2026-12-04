@@ -1,0 +1,44 @@
+{% extends "dashboard/base.html" %}
+{% block title %}ظاهر مناسبتی سایت{% endblock %}
+{% block content %}
+<div class="head"><h1>ظاهر مناسبتی سایت</h1></div>
+<div class="panel" style="margin-bottom:1rem">
+  <p>با حالت خودکار، ظاهر ملویا با توجه به تاریخ ایران بین فصل‌ها، نوروز، یلدا، چهارشنبه‌سوری، هالووین و بلک‌فرایدی جابه‌جا می‌شود. می‌توانی هر قالب را از کارت‌های پایین پیش‌نمایش کنی و بعد در همین فرم فعالش کنی. پیش‌نمایش فقط برای مدیر است و تا زمان ذخیره، ظاهر عمومی سایت را تغییر نمی‌دهد. در تم‌های مناسبتی، تخفیف سراسری روی همه محصولات اعمال می‌شود؛ با انتخاب «ملویا کلاسیک» این تخفیف خاموش می‌شود.</p>
+</div>
+<form class="panel form" method="post">{% csrf_token %}{{ form.non_field_errors }}
+  {% for f in form %}
+    <div class="field{% if f.errors %} has-error{% endif %}">
+      {% if f.field.widget.input_type == "checkbox" %}<label class="check">{{ f }}<span class="check__text">{{ f.label }}</span></label>{% else %}{{ f.label_tag }}{{ f }}{% endif %}
+      {% if f.help_text %}<small>{{ f.help_text }}</small>{% endif %}
+      {% for e in f.errors %}<span class="err">{{ e }}</span>{% endfor %}
+    </div>
+  {% endfor %}
+  <button class="btn" type="submit">ذخیره ظاهر سایت</button>
+</form>
+<section class="panel" style="margin-top:1rem">
+  <h2>پیش‌نمایش حالت‌های مختلف</h2>
+  <p><strong>حالت ذخیره‌شده: {{ form.instance.get_active_mode_display }}</strong></p>
+  <p class="muted">هر کارت، رنگ‌ها و نمادهای مخصوص همان مناسبت را نشان می‌دهد. روی کارت بزن تا پیش‌نمایش کامل سایت در یک زبانه تازه باز شود؛ پیش‌نمایش فقط برای مدیر است و ظاهر عمومی را تغییر نمی‌دهد.</p>
+  <div class="appearance-preview-grid">
+    {% for item in previews %}
+      <a class="appearance-preview" href="/?theme_preview={{ item.key }}" target="_blank" rel="noopener">
+        <span class="appearance-preview__emoji">{{ item.emoji }}</span>
+        <strong>{{ item.label }}</strong>
+        <span class="appearance-preview__swatches" aria-label="رنگ‌های این قالب">
+          {% for color in item.swatches %}<i style="--swatch:{{ color }}"></i>{% endfor %}
+        </span>
+        <small class="appearance-preview__description">{{ item.description }}</small>
+        <small class="appearance-preview__decoration">{{ item.decorations }}</small>
+        <small class="appearance-preview__action">مشاهده پیش‌نمایش</small>
+      </a>
+    {% endfor %}
+    <a class="appearance-preview" href="/?theme_preview=auto" target="_blank" rel="noopener">
+      <span class="appearance-preview__emoji">🗓️</span><strong>حالت خودکار</strong>
+      <small class="appearance-preview__description">ملویا بر اساس تقویم، فصل و مناسبت‌های ایرانی، تم هماهنگ همان روز را انتخاب می‌کند.</small>
+      <small class="appearance-preview__decoration">🌸　☀️　🍉　❄️</small>
+      <small class="appearance-preview__action">مشاهده با تاریخ امروز</small>
+    </a>
+  </div>
+  <p style="margin-top:1rem"><a class="btn btn--ghost" href="/?theme_preview=off" target="_blank" rel="noopener">پایان پیش‌نمایش و دیدن ظاهر فعال</a></p>
+</section>
+{% endblock %}

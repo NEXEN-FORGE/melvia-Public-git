@@ -1,0 +1,11 @@
+{% extends "dashboard/base.html" %}
+{% block title %}تیکت {{ ticket.number }}{% endblock %}
+{% block content %}
+<div class="head"><h1>{{ ticket.title }}</h1><a class="btn btn--ghost" href="{% url 'dashboard:ticket_list' %}">بازگشت</a></div>
+<p>شماره: <b dir="ltr">{{ ticket.number }}</b> · {{ ticket.name }} · <span dir="ltr">{{ ticket.phone }}</span>{% if ticket.order_code %} · سفارش: <span dir="ltr">{{ ticket.order_code }}</span>{% endif %} · وضعیت: <b>{{ ticket.get_status_display }}</b></p>
+<div class="thread">{% for m in ticket.messages.all %}<article class="msg msg--{{ m.author_type }}"><header>{% if m.author_type == "staff" %}پشتیبانی{% else %}مشتری{% endif %} <small>{{ m.created_at|date:"Y/m/d H:i" }}</small></header><p>{{ m.body|linebreaksbr }}</p></article>{% endfor %}</div>
+<div class="two">
+  <form class="panel form" method="post">{% csrf_token %}<input type="hidden" name="action" value="reply"><h2>پاسخ</h2><textarea name="body" rows="5" class="input" required {% if ticket.status == "closed" %}disabled{% endif %}></textarea><button class="btn" type="submit" {% if ticket.status == "closed" %}disabled{% endif %}>ارسال پاسخ</button></form>
+  <form class="panel form" method="post">{% csrf_token %}<input type="hidden" name="action" value="status"><h2>وضعیت</h2><select name="status" class="input">{% for k, v in statuses %}<option value="{{ k }}"{% if ticket.status == k %} selected{% endif %}>{{ v }}</option>{% endfor %}</select><button class="btn btn--ghost" type="submit">تغییر وضعیت / بستن</button></form>
+</div>
+{% endblock %}

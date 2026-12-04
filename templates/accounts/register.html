@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}ثبت‌نام | ملویا{% endblock %}
+{% block content %}
+<section class="wrap narrow section">
+  <h1 class="page-title">ثبت‌نام</h1>
+  <form class="card form" method="post" novalidate>{% csrf_token %}
+    {% for field in form %}<div class="field{% if field.errors %} has-error{% endif %}">{{ field.label_tag }}{{ field }}{% for e in field.errors %}<span class="err">{{ e }}</span>{% endfor %}</div>{% endfor %}
+    {% if recaptcha_site_key %}
+    <div class="g-recaptcha" data-sitekey="{{ recaptcha_site_key }}"></div>
+    <script src="https://www.google.com/recaptcha/api.js?hl=fa" async defer></script>
+    {% endif %}
+    <button class="btn btn--gold" type="submit">ایجاد حساب</button>
+    <p class="muted">قبلاً ثبت‌نام کرده‌اید؟ <a href="{% url 'accounts:login' %}">ورود</a></p>
+  </form>
+</section>
+{% endblock %}

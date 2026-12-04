@@ -1,0 +1,9 @@
+{% extends "dashboard/base.html" %}
+{% load melvia %}
+{% block title %}مشتریان{% endblock %}
+{% block content %}
+<div class="head"><h1>مشتریان ثبت‌نام‌شده</h1></div>
+<div class="tablewrap"><table><thead><tr><th>نام</th><th>موبایل</th><th>عضویت</th><th>سفارش‌ها</th><th>مجموع خرید</th></tr></thead><tbody>
+{% for c in customers %}<tr><td>{{ c.first_name|default:"—" }}</td><td dir="ltr">{{ c.username }}</td><td>{{ c.date_joined|date:"Y/m/d" }}</td><td>{{ c.order_count|number }}</td><td>{{ c.spent|default:0|toman }}</td></tr>
+{% empty %}<tr><td colspan="5" class="muted">مشتری ثبت‌نام‌شده‌ای وجود ندارد.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

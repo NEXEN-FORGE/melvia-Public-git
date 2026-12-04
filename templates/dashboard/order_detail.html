@@ -1,0 +1,32 @@
+{% extends "dashboard/base.html" %}
+{% load melvia %}
+{% block title %}سفارش {{ order.tracking_code }}{% endblock %}
+{% block content %}
+<div class="head"><h1>سفارش <span dir="ltr">{{ order.tracking_code }}</span></h1><a class="btn btn--ghost" href="{% url 'dashboard:order_list' %}">بازگشت</a>{% if order.channel == "pos" %}<a class="btn btn--ghost" href="{% url 'dashboard:receipt' order.pk %}" target="_blank">رسید</a>{% endif %}</div>
+<div class="two">
+  <div class="panel"><h2>مشتری</h2>
+    <p>{{ order.full_name|default:"—" }} · <span dir="ltr">{{ order.phone|default:"—" }}</span></p>
+    {% if order.address %}<p>{{ order.province }}، {{ order.city }} — {{ order.address }}{% if order.postal_code %} (کد پستی: {{ order.postal_code }}){% endif %}</p>{% endif %}
+    {% if order.note %}<p class="muted">توضیح مشتری: {{ order.note }}</p>{% endif %}
+    <p>روش پرداخت: {{ order.get_payment_method_display }} · کانال: {{ order.get_channel_display }}</p>
+    <p>موجودی از انبار کسر شده: {% if order.stock_deducted %}بله{% else %}خیر{% endif %}</p></div>
+  <div class="panel"><h2>مدیریت</h2>
+    <form method="post" action="{% url 'dashboard:order_action' order.pk %}" class="inline">{% csrf_token %}<input type="hidden" name="action" value="status">
+      <label>وضعیت فعلی: <b>{{ order.get_status_display }}</b></label>
+      {% if order.allowed_next %}<select name="status">{% for k, v in statuses %}{% if k in order.allowed_next %}<option value="{{ k }}">{{ v }}</option>{% endif %}{% endfor %}</select>
+      <input name="note" placeholder="یادداشت (اختیاری)" maxlength="200">
+      {% if requires_gateway_refund_confirmation %}<label class="check"><input type="checkbox" name="gateway_refund_confirmed" value="1"><span class="check__text">لغو/استرداد وجه در پنل درگاه انجام شده است (فقط برای لغو سفارش)</span></label>{% endif %}
+      <button class="btn" type="submit">تغییر وضعیت</button>{% else %}<span class="muted">وضعیت نهایی است.</span>{% endif %}</form>
+    <form method="post" action="{% url 'dashboard:order_action' order.pk %}" class="inline">{% csrf_token %}<input type="hidden" name="action" value="paid">
+      <label>پرداخت: <b>{% if order.is_paid %}تأیید شده{% else %}تأیید نشده{% endif %}</b></label>
+      <button class="btn btn--ghost" type="submit" name="is_paid" value="{% if order.is_paid %}0{% else %}1{% endif %}">{% if order.is_paid %}لغو تأیید پرداخت{% else %}تأیید پرداخت (دستی){% endif %}</button></form>
+    <form method="post" action="{% url 'dashboard:order_action' order.pk %}" class="inline">{% csrf_token %}<input type="hidden" name="action" value="shipping">
+      <input name="carrier" value="{{ order.carrier }}" placeholder="شرکت حمل (مثلاً پست)"><input name="shipping_tracking_code" value="{{ order.shipping_tracking_code }}" placeholder="کد رهگیری مرسوله" dir="ltr"><button class="btn btn--ghost" type="submit">ذخیره ارسال</button>
+      <small class="muted">می‌توانی اطلاعات ارسال را دستی ذخیره کنی یا از دکمه API استفاده کنی.</small></form>
+    <form method="post" action="{% url 'dashboard:order_action' order.pk %}" class="inline">{% csrf_token %}<input type="hidden" name="action" value="shipping_api"><button class="btn" type="submit">ثبت مرسوله از طریق API شرکت حمل</button></form></div>
+</div>
+<div class="panel"><h2>اقلام</h2><p class="muted">قیمت‌های این جدول پیش از تخفیف‌ها هستند؛ تخفیف مناسبتی و کد در جمع پایین جداگانه محاسبه شده‌اند.</p><div class="tablewrap"><table><thead><tr><th>کالا</th><th>رنگ</th><th>قیمت</th><th>تعداد</th><th>جمع</th></tr></thead><tbody>
+{% for i in order.items.all %}<tr><td>{{ i.name }}</td><td>{{ i.color_name|default:"—" }}</td><td>{{ i.unit_price|toman }}</td><td>{{ i.quantity|number }}</td><td>{{ i.line_total|toman }}</td></tr>{% endfor %}</tbody></table></div>
+  <p>جمع: {{ order.subtotal|toman }} · تخفیف مناسبتی: {{ order.occasion_discount|toman }} · تخفیف کد: {{ order.coupon_discount|toman }}{% if order.coupon_code %} ({{ order.coupon_code }}){% endif %} · ارسال: {{ order.shipping_fee|toman }} · <b>مبلغ نهایی: {{ order.total|toman }}</b></p></div>
+<div class="panel"><h2>تاریخچه</h2><ul class="plain">{% for h in order.history.all %}<li><span>{{ h.get_status_display }} {% if h.note %}— {{ h.note }}{% endif %}</span><small>{{ h.created_at|date:"Y/m/d H:i" }}</small></li>{% endfor %}</ul></div>
+{% endblock %}

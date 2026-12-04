@@ -1,0 +1,8 @@
+{% extends "dashboard/base.html" %}
+{% block title %}نتایج گردونه{% endblock %}
+{% block content %}
+<div class="head"><h1>نتایج گردونه</h1></div>
+<div class="tablewrap"><table><thead><tr><th>زمان</th><th>موبایل</th><th>چرخش</th><th>جایزه</th><th>کد</th><th>استفاده</th></tr></thead><tbody>
+{% for s in spins %}<tr><td>{{ s.created_at|date:"Y/m/d H:i" }}</td><td dir="ltr">{{ s.phone }}</td><td>{{ s.sequence }}{% if s.forced_empty %} (پوچ اجباری){% endif %}</td><td>{{ s.prize.label }}</td><td dir="ltr">{{ s.coupon.code|default:"—" }}</td><td>{% if s.coupon %}{{ s.coupon.used_count }}/{{ s.coupon.max_uses }}{% else %}—{% endif %}</td></tr>
+{% empty %}<tr><td colspan="6" class="muted">هنوز کسی گردونه را نچرخانده است.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

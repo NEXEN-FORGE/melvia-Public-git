@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}صفحه پیدا نشد | ملویا{% endblock %}
+{% block description %}صفحه‌ای که دنبالش هستی پیدا نشد؛ از فروشگاه ملویا دیدن کن.{% endblock %}
+{% block content %}
+<section class="wrap narrow section center error-page" aria-labelledby="not-found-title">
+  <div class="error-page__mark" aria-hidden="true">✦</div>
+  <p class="eyebrow">MELVIA · 404</p>
+  <h1 class="page-title" id="not-found-title">این صفحه فعلاً اینجا نیست!</h1>
+  <p class="muted">ممکنه آدرس تغییر کرده باشه یا محصول دیگه در فروشگاه موجود نباشه.</p>
+  <div class="error-page__actions">
+    <a class="btn btn--gold btn--lg" href="{% url 'catalog:list' %}">رفتن به فروشگاه</a>
+    <a class="btn btn--ghost btn--lg" href="{% url 'core:home' %}">بازگشت به صفحه اصلی</a>
+  </div>
+</section>
+{% endblock %}

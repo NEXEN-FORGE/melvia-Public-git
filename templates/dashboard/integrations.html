@@ -1,0 +1,85 @@
+{% extends "dashboard/base.html" %}
+{% block title %}APIها و درگاه‌ها{% endblock %}
+{% block content %}
+<div class="head"><h1>APIها و درگاه‌ها</h1></div>
+<p class="muted">این بخش فقط برای مدیر اصلی است. فعلاً لازم نیست هیچ کلیدی وارد کنی؛ هر زمان از سرویس‌دهنده کلید گرفتی، همین‌جا ثبت کن. مقادیر محرمانه رمزگذاری می‌شوند و بعد از ذخیره دوباره نمایش داده نمی‌شوند. اگر برای سرویسی متغیر محیطی در Runflare تنظیم شده باشد، همان مقدار بر تنظیمات این صفحه اولویت دارد.</p>
+<form class="panel form" method="post" autocomplete="off">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+
+  <section class="settings-group">
+    <h2>Google reCAPTCHA (ضدربات)</h2>
+    <p class="muted">برای نسخهٔ فعلی، نوع reCAPTCHA v2 Checkbox در فرم ورود و ثبت‌نام پشتیبانی می‌شود. Site key عمومی است؛ Secret key محرمانه می‌ماند.</p>
+    {% include "dashboard/partials/setting_field.html" with field=form.recaptcha_enabled %}
+    {% include "dashboard/partials/setting_field.html" with field=form.recaptcha_site_key %}
+    {% include "dashboard/partials/setting_field.html" with field=form.recaptcha_secret %}
+    {% include "dashboard/partials/setting_field.html" with field=form.recaptcha_secret_clear %}
+  </section>
+
+  <section class="settings-group">
+    <h2>درگاه پرداخت زرین‌پال</h2>
+    {% include "dashboard/partials/setting_field.html" with field=form.zarinpal_enabled %}
+    {% include "dashboard/partials/setting_field.html" with field=form.zarinpal_sandbox %}
+    {% include "dashboard/partials/setting_field.html" with field=form.zarinpal_merchant %}
+    {% include "dashboard/partials/setting_field.html" with field=form.zarinpal_merchant_clear %}
+  </section>
+
+  <section class="settings-group">
+    <h2>درگاه پرداخت اسنپ‌پی</h2>
+    {% include "dashboard/partials/setting_field.html" with field=form.snappay_enabled %}
+    {% include "dashboard/partials/setting_field.html" with field=form.snappay_base_url %}
+    {% include "dashboard/partials/setting_field.html" with field=form.snappay_client_id %}
+    {% include "dashboard/partials/setting_field.html" with field=form.snappay_client_id_clear %}
+    {% include "dashboard/partials/setting_field.html" with field=form.snappay_client_secret %}
+    {% include "dashboard/partials/setting_field.html" with field=form.snappay_client_secret_clear %}
+    {% include "dashboard/partials/setting_field.html" with field=form.snappay_username %}
+    {% include "dashboard/partials/setting_field.html" with field=form.snappay_username_clear %}
+    {% include "dashboard/partials/setting_field.html" with field=form.snappay_password %}
+    {% include "dashboard/partials/setting_field.html" with field=form.snappay_password_clear %}
+  </section>
+
+  <section class="settings-group">
+    <h2>درگاه پیامک</h2>
+    {% include "dashboard/partials/setting_field.html" with field=form.sms_provider %}
+    {% include "dashboard/partials/setting_field.html" with field=form.sms_enabled %}
+    {% include "dashboard/partials/setting_field.html" with field=form.sms_order_notifications %}
+    {% include "dashboard/partials/setting_field.html" with field=form.sms_sender_line %}
+    {% include "dashboard/partials/setting_field.html" with field=form.sms_api_url %}
+    {% include "dashboard/partials/setting_field.html" with field=form.sms_api_key %}
+    {% include "dashboard/partials/setting_field.html" with field=form.sms_api_key_clear %}
+    {% include "dashboard/partials/setting_field.html" with field=form.sms_timeout %}
+    <h3>جزئیات مدیانا</h3>
+    {% include "dashboard/partials/setting_field.html" with field=form.mediana_api_url %}
+    {% include "dashboard/partials/setting_field.html" with field=form.mediana_api_key %}
+    {% include "dashboard/partials/setting_field.html" with field=form.mediana_api_key_clear %}
+    {% include "dashboard/partials/setting_field.html" with field=form.mediana_otp_pattern_code %}
+    {% include "dashboard/partials/setting_field.html" with field=form.mediana_timeout %}
+    <p class="muted">برای OTP، کد پترن تأییدشده را وارد کن. ارسال کد ورود، ثبت‌نام و بازیابی رمز از مسیر OTP مدیانا انجام می‌شود. پیامک اطلاع‌رسانی سفارش از مسیر پیامک اطلاع‌رسانی ارسال می‌شود و به اعتبار/خط خدماتی فعال نیاز دارد.</p>
+    <div class="actions"><button class="btn btn--ghost" type="submit" formaction="{% url 'dashboard:mediana_test' %}" formmethod="post">بررسی اتصال API مدیانا</button></div>
+  </section>
+
+  <section class="settings-group">
+    <h2>API شرکت حمل‌ونقل</h2>
+    <p class="muted">برای سرویس‌های دیگر، آدرس، نام هدر، الگوی JSON و مسیر کد رهگیری باید با مستندات رسمی همان سرویس هماهنگ باشد.</p>
+    {% include "dashboard/partials/setting_field.html" with field=form.shipping_api_enabled %}
+    {% include "dashboard/partials/setting_field.html" with field=form.shipping_carrier_name %}
+    {% include "dashboard/partials/setting_field.html" with field=form.shipping_api_url %}
+    {% include "dashboard/partials/setting_field.html" with field=form.shipping_auth_header %}
+    {% include "dashboard/partials/setting_field.html" with field=form.shipping_auth_prefix %}
+    {% include "dashboard/partials/setting_field.html" with field=form.shipping_api_token %}
+    {% include "dashboard/partials/setting_field.html" with field=form.shipping_api_token_clear %}
+    {% include "dashboard/partials/setting_field.html" with field=form.shipping_http_method %}
+    {% include "dashboard/partials/setting_field.html" with field=form.shipping_tracking_path %}
+    {% include "dashboard/partials/setting_field.html" with field=form.shipping_payload_template %}
+    {% include "dashboard/partials/setting_field.html" with field=form.shipping_timeout %}
+  </section>
+
+  <section class="settings-group">
+    <h2>اینماد</h2>
+    <p class="muted">کد رسمی نمایش اینماد را از پنل اینماد دریافت کن. کد را فقط از منبع رسمی وارد کن.</p>
+    {% include "dashboard/partials/setting_field.html" with field=form.enamad_embed_code %}
+  </section>
+
+  <div class="actions"><button class="btn" type="submit">ذخیره تنظیمات اتصال‌ها</button></div>
+</form>
+{% endblock %}

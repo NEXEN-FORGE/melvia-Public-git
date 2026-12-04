@@ -1,0 +1,54 @@
+{% load melvia %}
+<div class="catalog-content" data-catalog-content data-page-title="{{ page_title }}" data-canonical="{{ canonical_url }}">
+  {% if brand %}
+    <header class="brand-intro">
+      {% if brand.logo %}<img src="{{ brand.logo.url }}" alt="لوگوی {{ brand.name }}" loading="lazy" decoding="async" width="160" height="160">{% endif %}
+      <div><h1 class="page-title">محصولات {{ brand.name }}</h1>{% if brand_description %}<p>{{ brand_description|linebreaksbr }}</p>{% endif %}</div>
+    </header>
+  {% else %}
+    <h1 class="page-title">{% if category %}{{ category.name }}{% elif discounted %}محصولات تخفیف‌دار{% elif q %}نتایج «{{ q }}»{% else %}فروشگاه ملویا{% endif %}</h1>
+  {% endif %}
+  <div class="filters">
+    <div class="chips" role="list" aria-label="دسته‌بندی محصولات">
+      <a role="listitem" class="chip{% if not category %} is-on{% endif %}" href="{{ all_url }}{% if querystring %}?{{ querystring }}{% endif %}" data-catalog-link>همه</a>
+      {% for c in categories %}
+        <a role="listitem" class="chip{% if category and category.pk == c.pk %} is-on{% endif %}" href="{{ c.get_absolute_url }}{% if querystring %}?{{ querystring }}{% endif %}" data-catalog-link>{{ c.name }}</a>
+      {% endfor %}
+    </div>
+    <form method="get" action="{{ listing_url }}" class="sortbar" data-ajax-sort>
+      {% if brand %}<input type="hidden" name="brand" value="{{ brand.slug }}">{% endif %}
+      {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+      <label for="catalog-sort">مرتب‌سازی</label>
+      <select id="catalog-sort" name="sort">{% for k, v in sorts.items %}<option value="{{ k }}"{% if sort == k %} selected{% endif %}>{{ v.1 }}</option>{% endfor %}</select>
+      <label class="filter-discount"><input type="checkbox" name="discounted" value="1"{% if discounted %} checked{% endif %}> <span class="check__text">فقط تخفیف‌دارها</span></label>
+      <noscript><button class="btn btn--ghost" type="submit">اعمال فیلتر</button></noscript>
+    </form>
+  </div>
+  {% if not brand and not category %}
+  <a class="ad-inline ad-inline--sheglam" href="{{ sheglam_url }}" aria-label="مشاهده محصولات شیگلم">
+    <span class="ad-inline__copy">
+      <small>پیشنهاد برند</small>
+      <strong>SHEGLAM</strong>
+      <span>با برند SHEGLAM آشنا شوید؛ محصولات منتشرشده‌ی برند در صفحه‌ی اختصاصی آن نمایش داده می‌شوند.</span>
+    </span>
+    <span class="ad-inline__cta">صفحه‌ی برند <span aria-hidden="true">←</span></span>
+  </a>
+  {% endif %}
+  {% if page.object_list %}
+  <div class="grid" aria-live="polite">{% for p in page %}{% include "partials/product_card.html" %}{% endfor %}</div>
+  {% if page.paginator.num_pages > 1 %}
+  <nav class="pager" aria-label="صفحه‌بندی">
+    {% if page.has_previous %}<a class="btn btn--ghost" href="{{ listing_url }}?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page.previous_page_number }}" data-catalog-link>قبلی</a>{% endif %}
+    <span>صفحه {{ page.number|fa }} از {{ page.paginator.num_pages|fa }}</span>
+    {% if page.has_next %}<a class="btn btn--ghost" href="{{ listing_url }}?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page.next_page_number }}" data-catalog-link>بعدی</a>{% endif %}
+  </nav>{% endif %}
+  {% elif brand %}
+    <section class="brand-empty" aria-label="اطلاع‌رسانی محصولات {{ brand.name }}">
+      <span class="brand-empty__eyebrow">BRAND SPOTLIGHT</span>
+      <strong class="brand-empty__word">{{ brand.english_name|default:brand.name }}</strong>
+      <h2>محصولات این برند در حال آماده‌سازی هستند</h2>
+      <p>هنوز محصولی برای فروش از این برند منتشر نشده است. پس از ثبت و تأیید محصولات واقعی، آن‌ها همین‌جا نمایش داده می‌شوند.</p>
+      <a class="btn btn--gold" href="{{ all_url }}">مشاهده محصولات موجود ملویا</a>
+    </section>
+  {% else %}<p class="empty">محصولی در این دسته پیدا نشد. دسته‌ی دیگری را انتخاب کن یا همه‌ی محصولات را ببین.</p>{% endif %}
+</div>

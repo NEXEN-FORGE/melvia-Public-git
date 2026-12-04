@@ -1,0 +1,36 @@
+{% extends "dashboard/base.html" %}
+{% block title %}{{ crud.title }}{% endblock %}
+{% block content %}
+<div class="head"><h1>{% if obj %}ویرایش{% else %}افزودن{% endif %} — {{ crud.title }}</h1><a class="btn btn--ghost" href="{% url 'dashboard:'|add:crud.key|add:'_list' %}">بازگشت</a></div>
+<form class="panel form" method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
+  {{ form.non_field_errors }}
+  {% for f in form %}<div class="field{% if f.errors %} has-error{% endif %}">{{ f.label_tag }}{{ f }}{% if f.help_text %}<small>{{ f.help_text }}</small>{% endif %}{% for e in f.errors %}<span class="err">{{ e }}</span>{% endfor %}</div>{% endfor %}
+
+  {% if formset %}
+  <section class="formset-section">
+    <h2>تنوع‌های محصول (حداکثر ۳۰ رنگ یا شماره)</h2>
+    <p class="muted">برای هر رنگ، نام، کد رنگ، جلوه (مات، براق، شاین‌دار، اکلیلی و...)، تصویر و موجودی را جداگانه ثبت کن.</p>
+    {{ formset.management_form }}{{ formset.non_form_errors }}
+    <div class="variants" data-formset data-formset-max="30" data-formset-total="{{ formset.total_form_count }}">
+      {% for fs in formset %}{% include "dashboard/partials/formset_row.html" with fs=fs %}{% endfor %}
+    </div>
+    <template data-formset-template>{% include "dashboard/partials/formset_row.html" with fs=formset.empty_form %}</template>
+    <button class="btn btn--ghost" type="button" data-formset-add>+ افزودن رنگ / شماره</button>
+  </section>
+  {% endif %}
+
+  {% for key, item in extra_formsets.items %}
+  <section class="formset-section">
+    <h2>{{ item.title }}</h2>
+    <p class="muted">تا ۳۰ تصویر برای هر محصول قابل ثبت است. ترتیب نمایش را با عدد کمتر تنظیم کن؛ تصویر اصلی محصول همچنان جداگانه باقی می‌ماند.</p>
+    {{ item.formset.management_form }}{{ item.formset.non_form_errors }}
+    <div class="variants" data-formset data-formset-max="30" data-formset-total="{{ item.formset.total_form_count }}">
+      {% for fs in item.formset %}{% include "dashboard/partials/formset_row.html" with fs=fs %}{% endfor %}
+    </div>
+    <template data-formset-template>{% include "dashboard/partials/formset_row.html" with fs=item.formset.empty_form %}</template>
+    <button class="btn btn--ghost" type="button" data-formset-add>+ افزودن تصویر</button>
+  </section>
+  {% endfor %}
+  <button class="btn" type="submit">ذخیره محصول</button>
+</form>
+{% endblock %}

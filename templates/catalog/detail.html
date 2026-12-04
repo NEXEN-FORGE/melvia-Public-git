@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% load static melvia hunt %}
+{% block title %}{{ product.name }} | ملویا{% endblock %}
+{% block description %}{{ product.description|truncatechars:150 }}{% endblock %}
+{% block content %}
+{% hunt_ticket "product" %}
+<section class="wrap section pdp">
+  <div class="pdp__gallery">
+    {% if primary_image %}
+      <img id="pdp-image" src="{{ primary_image }}" alt="{{ product.name }}" width="640" height="500" loading="eager" decoding="async" fetchpriority="high">
+      {% if gallery_images %}
+      <div class="pdp__thumbs" aria-label="تصاویر دیگر محصول">
+        {% if product.image %}<button class="pdp__thumb is-active" type="button" data-gallery-image="{{ product.image.url }}" data-gallery-alt="{{ product.name }}"><img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy" decoding="async" width="88" height="88"></button>{% endif %}
+        {% for photo in gallery_images %}<button class="pdp__thumb{% if not product.image and forloop.first %} is-active{% endif %}" type="button" data-gallery-image="{{ photo.image.url }}" data-gallery-alt="{{ photo.alt_text|default:product.name }}"><img src="{{ photo.image.url }}" alt="{{ photo.alt_text|default:product.name }}" loading="lazy" decoding="async" width="88" height="88">{% if photo.caption %}<span>{{ photo.caption }}</span>{% endif %}</button>{% endfor %}
+      </div>
+      {% endif %}
+    {% else %}<div class="pcard__ph pdp__ph"><svg><use href="#i-crown"/></svg></div>{% endif %}
+  </div>
+  <div class="pdp__info">
+    {% if product.category.is_active %}
+      <a class="pcard__cat" href="{{ product.category.get_absolute_url }}">{{ product.category.name }}</a>
+    {% else %}
+      <span class="pcard__cat">{{ product.category.name }}</span>
+    {% endif %}
+    <h1>{{ product.name }}</h1>
+    <p class="muted">کد کالا: <span dir="ltr">{{ product.sku }}</span></p>
+    <p class="product-updated" title="{{ product.updated_at|date:'Y/m/d' }}">آخرین به‌روزرسانی: {{ product.updated_at|coarse_timesince }}</p>
+    <div class="price price--lg"><strong>{{ product.price|occasion_price:occasion_discount_percent|toman }}</strong>
+      {% if occasion_discount_percent %}<del>{{ product.price|toman }}</del><span class="badge badge--inline">٪{{ occasion_discount_percent|fa }} تخفیف مناسبتی</span>
+      {% elif product.compare_price %}<del>{{ product.compare_price|toman }}</del><span class="badge badge--inline">٪{{ product.discount_percent|fa }} تخفیف</span>{% endif %}</div>
+
+    {% if product.in_stock %}
+    <form method="post" action="{% url 'orders:add' product.pk %}" data-ajax-cart class="pdp__form">{% csrf_token %}
+      {% if variants %}
+      <fieldset class="swatches"><legend>انتخاب رنگ ({{ variants|length|fa }} رنگ): <b id="variant-name">انتخاب کنید</b></legend>
+        {% for v in variants %}
+        <label class="swatch swatch--{{ v.finish }}{% if v.stock <= 0 %} is-out{% endif %}" title="{{ v.color_name }} · {{ v.get_finish_display }}{% if v.stock <= 0 %} (ناموجود){% endif %}">
+          <input type="radio" name="variant" value="{{ v.id }}" {% if v.stock <= 0 %}disabled{% endif %} required data-variant-id="{{ v.id }}">
+          <span style="--swatch-color:{{ v.hex_color }}"></span><small>{{ v.color_name }}</small><em class="sr">{{ v.color_name }} — {{ v.get_finish_display }}</em>
+        </label>{% endfor %}
+      </fieldset>
+      <p class="variant-finish" id="variant-finish" aria-live="polite">برای دیدن جلوهٔ رنگ، یک رنگ انتخاب کن.</p>
+      <p class="stock" id="variant-stock" aria-live="polite"></p>
+      {% else %}<p class="stock stock--in">{% if product.total_stock <= site_cfg.low_stock_threshold %}تنها {{ product.total_stock|fa }} عدد باقی مانده{% else %}موجود در انبار{% endif %}</p>{% endif %}
+      {% if not request.user.is_authenticated %}
+        <a class="btn btn--gold btn--lg" href="{% url 'accounts:login' %}?next={{ request.get_full_path|urlencode }}">برای خرید وارد حساب شو</a>
+      {% else %}
+      <div class="qty-row">
+        <label for="qty">تعداد</label>
+        <input id="qty" class="input input--qty" type="number" name="qty" value="1" min="1" max="20" inputmode="numeric">
+        <button class="btn btn--gold btn--lg" type="submit">افزودن به سبد خرید</button>
+      </div>
+      {% endif %}
+    </form>
+    {% else %}<p class="stock stock--out">این محصول در حال حاضر ناموجود است.</p>{% endif %}
+
+    {% if product.description %}<div class="prose"><h2>توضیحات</h2><p>{{ product.description|linebreaksbr }}</p></div>{% endif %}
+  </div>
+</section>
+
+<section class="wrap section">
+  <a class="ad-detail ad-detail--tools" href="{% url 'catalog:category' 'makeup-tools' %}" aria-label="مشاهده ابزارهای آرایشی ملویا">
+    <img src="{% static 'img/promo/makeup-tools.svg' %}" alt="تصویر تزئینی ابزارهای آرایشی ملویا" width="640" height="500" loading="lazy" decoding="async" fetchpriority="low">
+    <span>
+      <small>تکمیل مجموعه آرایشی</small>
+      <strong>ابزارهای آرایشی ملویا</strong>
+      <em>مشاهده براش‌ها و ابزارهای کاربردی <b aria-hidden="true">←</b></em>
+    </span>
+  </a>
+</section>
+
+<section class="wrap section" id="reviews">
+  <h2 class="section__title"><span>نظرات خریداران</span></h2>
+  <p class="muted center">فقط مشتریانی که این محصول را دریافت کرده‌اند می‌توانند نظر بدهند و نظرها پس از بررسی منتشر می‌شوند.</p>
+  <div class="reviews">
+    {% for r in reviews %}<article class="review"><div class="review__stars" aria-label="امتیاز {{ r.rating|fa }} از ۵">{% for i in "12345" %}<span class="{% if forloop.counter <= r.rating %}on{% endif %}">★</span>{% endfor %}</div><p>{{ r.text }}</p><small>{{ r.user.first_name|default:"مشتری ملویا" }} · خریدار تأییدشده</small></article>
+    {% empty %}<p class="empty">هنوز نظری منتشر نشده است.</p>{% endfor %}
+  </div>
+  {% if can_review %}
+  <form class="card form" method="post" action="{% url 'catalog:review' product.slug %}">{% csrf_token %}
+    <h3>نظر شما</h3>{{ review_form.as_p }}<button class="btn btn--gold" type="submit">ثبت نظر</button>
+  </form>
+  {% elif user_review %}<p class="muted center">نظر شما {% if user_review.is_approved %}منتشر شده است.{% else %}در انتظار تأیید مدیر است.{% endif %}</p>{% endif %}
+</section>
+
+{% if related %}
+<section class="wrap section"><h2 class="section__title"><span>محصولات مرتبط</span></h2>
+  <div class="grid">{% for p in related %}{% include "partials/product_card.html" %}{% endfor %}</div></section>
+{% endif %}
+{{ variant_json|json_script:"variants-data" }}
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "dashboard/base.html" %}
+{% load melvia %}
+{% block title %}سفارش‌ها{% endblock %}
+{% block content %}
+<div class="head"><h1>سفارش‌ها</h1></div>
+<form class="searchbar" method="get">
+  <input name="q" value="{{ q }}" placeholder="کد رهگیری / موبایل / نام">
+  <select name="status"><option value="">همه وضعیت‌ها</option>{% for k, v in statuses %}<option value="{{ k }}"{% if status == k %} selected{% endif %}>{{ v }}</option>{% endfor %}</select>
+  <select name="channel"><option value="">همه کانال‌ها</option><option value="online"{% if channel == 'online' %} selected{% endif %}>آنلاین</option><option value="pos"{% if channel == 'pos' %} selected{% endif %}>حضوری</option></select>
+  <button class="btn btn--ghost" type="submit">فیلتر</button>
+</form>
+<div class="tablewrap"><table><thead><tr><th>کد</th><th>تاریخ</th><th>مشتری</th><th>کانال</th><th>مبلغ</th><th>پرداخت</th><th>وضعیت</th></tr></thead><tbody>
+{% for o in page %}<tr><td><a href="{% url 'dashboard:order_detail' o.pk %}" dir="ltr">{{ o.tracking_code }}</a></td><td>{{ o.created_at|date:"Y/m/d H:i" }}</td><td>{{ o.full_name|default:"—" }}<br><small dir="ltr">{{ o.phone }}</small></td><td>{{ o.get_channel_display }}</td><td>{{ o.total|toman }}</td><td>{% if o.is_paid %}✓{% else %}—{% endif %}</td><td>{{ o.get_status_display }}</td></tr>
+{% empty %}<tr><td colspan="7" class="muted">سفارشی پیدا نشد.</td></tr>{% endfor %}</tbody></table></div>
+{% if page.paginator.num_pages > 1 %}<div class="pager">{% if page.has_previous %}<a href="?page={{ page.previous_page_number }}&q={{ q }}&status={{ status }}&channel={{ channel }}">قبلی</a>{% endif %}<span>{{ page.number }} / {{ page.paginator.num_pages }}</span>{% if page.has_next %}<a href="?page={{ page.next_page_number }}&q={{ q }}&status={{ status }}&channel={{ channel }}">بعدی</a>{% endif %}</div>{% endif %}
+{% endblock %}

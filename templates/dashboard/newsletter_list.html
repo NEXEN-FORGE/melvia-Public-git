@@ -1,0 +1,8 @@
+{% extends "dashboard/base.html" %}
+{% block title %}خبرنامه{% endblock %}
+{% block content %}
+<div class="head"><h1>مشترکین خبرنامه ({{ total }})</h1><a class="btn btn--ghost" href="{% url 'dashboard:newsletter_export' %}">خروجی CSV</a></div>
+<div class="tablewrap"><table><thead><tr><th>ایمیل</th><th>تاریخ</th><th></th></tr></thead><tbody>
+{% for s in subs %}<tr><td dir="ltr">{{ s.email }}</td><td>{{ s.created_at|date:"Y/m/d" }}</td><td><form method="post">{% csrf_token %}<input type="hidden" name="id" value="{{ s.pk }}"><button class="danger" type="submit">حذف</button></form></td></tr>
+{% empty %}<tr><td colspan="3" class="muted">مشترکی وجود ندارد.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

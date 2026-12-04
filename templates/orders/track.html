@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load melvia %}
+{% block title %}پیگیری سفارش | ملویا{% endblock %}
+{% block content %}
+<section class="wrap narrow section">
+  <h1 class="page-title">پیگیری سفارش</h1>
+  <form class="card form" method="post">{% csrf_token %}
+    {% for field in form %}<div class="field{% if field.errors %} has-error{% endif %}">{{ field.label_tag }}{{ field }}{% for e in field.errors %}<span class="err">{{ e }}</span>{% endfor %}</div>{% endfor %}
+    <button class="btn btn--gold" type="submit">پیگیری</button>
+  </form>
+  {% if order %}
+  <div class="card result">
+    <h2>سفارش <span dir="ltr">{{ order.tracking_code }}</span></h2>
+    <p>وضعیت: <b class="status status--{{ order.status }}">{{ order.get_status_display }}</b> · پرداخت: {% if order.is_paid %}تأیید شده{% else %}تأیید نشده{% endif %}</p>
+    {% if order.shipping_tracking_code %}<p>کد رهگیری مرسوله{% if order.carrier %} ({{ order.carrier }}){% endif %}: <b dir="ltr">{{ order.shipping_tracking_code }}</b></p>{% endif %}
+    <p class="muted">قیمت اقلام در فهرست زیر پیش از تخفیف‌هاست؛ تخفیف‌ها در مبلغ نهایی جداگانه کسر شده‌اند.</p>
+    <ul class="mini">{% for i in order.items.all %}<li><span>{{ i.name }}{% if i.color_name %} · {{ i.color_name }}{% endif %} × {{ i.quantity|fa }}</span><b>{{ i.line_total|toman }}</b></li>{% endfor %}</ul>
+    <dl class="totals">
+      <div><dt>جمع کالاها</dt><dd>{{ order.subtotal|toman }}</dd></div>
+      {% if order.occasion_discount %}<div class="disc"><dt>تخفیف مناسبتی</dt><dd>−{{ order.occasion_discount|toman }}</dd></div>{% endif %}
+      {% if order.coupon_discount %}<div class="disc"><dt>تخفیف کد</dt><dd>−{{ order.coupon_discount|toman }}</dd></div>{% endif %}
+      <div><dt>ارسال</dt><dd>{% if order.shipping_fee %}{{ order.shipping_fee|toman }}{% else %}رایگان{% endif %}</dd></div>
+      <div class="grand"><dt>مبلغ نهایی</dt><dd>{{ order.total|toman }}</dd></div>
+    </dl>
+    <ol class="timeline">{% for h in order.history.all %}<li><b>{{ h.get_status_display }}</b><small>{{ h.created_at|date:"Y/m/d H:i" }}</small></li>{% endfor %}</ol>
+  </div>{% endif %}
+</section>
+{% endblock %}

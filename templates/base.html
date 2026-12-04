@@ -1,0 +1,175 @@
+{% load static melvia %}<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{% block title %}ملویا | زیبایی در هر فصل{% endblock %}</title>
+  <meta name="description" content="{% block description %}ملویا؛ فروشگاه آنلاین آرایش و مراقبت پوست با حال‌وهوای مناسب هر فصل.{% endblock %}">
+  <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+  <meta name="theme-color" content="{{ seasonal_theme.meta_color|default:'#2B100B' }}">
+{% if FONTS_CDN %}
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Vazirmatn:wght@300;400;500;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Vazirmatn:wght@300;400;500;700;800&display=swap"></noscript>
+  {% endif %}
+  <link rel="preload" href="{% static 'css/site.css' %}" as="style">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %} {{ seasonal_theme.css_class }}" data-season="{{ seasonal_theme.key }}" data-season-effects="{% if seasonal_theme.effects_enabled %}1{% else %}0{% endif %}">
+{% if seasonal_theme.effects_enabled %}<div class="seasonal-effects" data-seasonal-effects aria-hidden="true"></div>{% endif %}
+{% include "partials/icons.html" %}
+<a class="skip" href="#main">رفتن به محتوا</a>
+
+
+<div class="announce">
+  <span class="orn" aria-hidden="true"><svg class="ic"><use href="#i-leaf"/></svg></span>
+  <span class="announce__text"><svg class="ic"><use href="#i-gift"/></svg>{{ announcement }}</span>
+  <span class="orn orn--r" aria-hidden="true"><svg class="ic"><use href="#i-leaf"/></svg></span>
+</div>
+{% if seasonal_theme.preview %}
+<div class="theme-preview-notice">{{ seasonal_theme.preview_label }} — فقط برای مدیر قابل مشاهده است. <a href="{{ request.path }}?theme_preview=off">پایان پیش‌نمایش</a></div>
+{% endif %}
+
+<header class="header" id="header">
+  <div class="header__bar wrap">
+    <button class="icon-btn menu-btn" type="button" aria-label="باز کردن منو" aria-expanded="false" aria-controls="drawer" data-menu-open><svg class="ic"><use href="#i-menu"/></svg></button>
+
+    <nav class="nav" aria-label="منوی اصلی">
+      {% include "partials/nav_links.html" %}
+    </nav>
+
+    <a class="logo" href="{% url 'core:home' %}" aria-label="ملویا - صفحه اصلی">
+      <svg class="logo__crown"><use href="#i-crown"/></svg>
+      <span class="logo__word">MELVIA</span>
+      <span class="logo__sub">Beauty &amp; Elegance</span>
+    </a>
+
+    <div class="tools">
+      <form class="search" action="{% url 'catalog:list' %}" method="get" role="search">
+        <input type="search" name="q" placeholder="جستجو در فروشگاه…" aria-label="جستجو" autocomplete="off">
+        <button type="submit" aria-label="جستجو"><svg class="ic"><use href="#i-search"/></svg></button>
+      </form>
+      {% if user.is_authenticated %}
+        <a class="icon-btn" href="{% url 'accounts:profile' %}" aria-label="حساب کاربری"><svg class="ic"><use href="#i-user"/></svg></a>
+      {% else %}
+        <a class="icon-btn" href="{% url 'accounts:login' %}" aria-label="ورود / ثبت‌نام"><svg class="ic"><use href="#i-user"/></svg></a>
+      {% endif %}
+      {% if user.is_authenticated %}<a class="icon-btn" href="{% url 'catalog:favorites' %}" aria-label="علاقه‌مندی‌ها"><svg class="ic"><use href="#i-heart"/></svg></a>{% endif %}
+      <a class="icon-btn cart-btn" href="{% url 'orders:cart' %}" aria-label="سبد خرید"><svg class="ic"><use href="#i-bag"/></svg><span class="cart-count" data-cart-count{% if not cart_count %} hidden{% endif %}>{{ cart_count|fa }}</span></a>
+    </div>
+  </div>
+  <form class="search search--mobile wrap" action="{% url 'catalog:list' %}" method="get" role="search">
+    <input type="search" name="q" placeholder="جستجو در فروشگاه…" aria-label="جستجو">
+    <button type="submit" aria-label="جستجو"><svg class="ic"><use href="#i-search"/></svg></button>
+  </form>
+</header>
+
+<div class="drawer" id="drawer" hidden>
+  <div class="drawer__backdrop" data-menu-close></div>
+  <aside class="drawer__panel" role="dialog" aria-modal="true" aria-label="منو">
+    <div class="drawer__head">
+      <span class="logo__word">MELVIA</span>
+      <button class="icon-btn" type="button" aria-label="بستن منو" data-menu-close><svg class="ic"><use href="#i-close"/></svg></button>
+    </div>
+    <nav class="drawer__nav">
+      {% include "partials/nav_links.html" %}
+      <hr>
+      {% if user.is_authenticated %}
+        <a href="{% url 'accounts:profile' %}">حساب من</a>
+        {% if user.is_staff %}<a href="{% url 'dashboard:home' %}">پنل مدیریت</a>{% endif %}
+      {% else %}
+        <a href="{% url 'accounts:login' %}">ورود / ثبت‌نام</a>
+      {% endif %}
+    </nav>
+  </aside>
+</div>
+
+{% if messages %}
+<div class="flash wrap" role="status">
+  {% for m in messages %}<div class="flash__item flash--{{ m.tags }}">{{ m }}</div>{% endfor %}
+</div>
+{% endif %}
+
+<main id="main">{% block content %}{% endblock %}</main>
+
+{% include "partials/footer.html" %}
+
+{% if popup %}
+<div class="popup" id="promo-popup" role="dialog" aria-modal="true" aria-labelledby="popup-title" hidden data-delay="{{ popup.delay }}">
+  <div class="popup__backdrop" data-popup-close></div>
+  <div class="popup__card">
+    <button class="icon-btn popup__x" type="button" aria-label="بستن" data-popup-close><svg class="ic"><use href="#i-close"/></svg></button>
+    <h2 id="popup-title">{{ popup.heading }}</h2>
+    <p>{{ popup.text }}</p>
+    <button class="btn btn--dark btn--lg" type="button" data-popup-close>{{ popup.button }}</button>
+  </div>
+</div>
+{% endif %}
+
+{% if site_cfg.wheel_enabled and hunt_global_ticket %}
+<form class="hunt hunt--global" method="post" action="{{ hunt_global_ticket.action }}" data-hunt style="top:{{ hunt_global_ticket.offset }}%;{{ hunt_global_ticket.side }}:2%">
+  {% csrf_token %}<input type="hidden" name="token" value="{{ hunt_global_ticket.token }}">
+  <button type="submit" class="hunt__btn" aria-label="بلیت شانس"><svg class="ic"><use href="#i-ticket"/></svg></button>
+</form>
+{% endif %}
+
+{% if site_cfg.wheel_enabled %}
+<div class="huntbar" id="huntbar" data-huntbar{% if site_cfg.wheel_enabled and hunt_prizes %} data-wheel-src="{% static 'js/wheel.js' %}"{% endif %}>
+  <div class="huntbar__panel" id="hunt-panel" hidden>
+    <div class="huntbar__heading"><strong>{{ hunt_settings.panel_title|default:"🎡 بلیت‌ها رو پیدا کن!" }}</strong><span class="huntbar__progress" data-hunt-count>{{ hunt_found|fa }}/{{ hunt_total|fa }}</span></div>
+    <p>{{ hunt_settings.intro_text|default:"تو هر بخش سایت یه بلیت کوچیک و کم‌رنگ قایم شده 🔎 پیداش کن و بزن روش. با ۵ بلیت، گردونه‌ی شانس باز می‌شه." }}</p>
+    <p class="huntbar__demo"><span class="hunt-sample" aria-hidden="true">🎫</span> {{ hunt_settings.sample_text|default:"بلیت اینجوریه: یه 🎫 ریز و کم‌رنگ که جاش هر بار فرق می‌کنه. نشونش دادم تا بشناسی!" }}</p>
+    <form method="post" action="{% url 'wheel:hint' %}" data-hunt-hint>
+      {% csrf_token %}
+      <button class="btn btn--ghost btn--sm btn--block" type="submit" {% if hunt_hint_used or hunt_unlocked %}disabled{% endif %}>{{ hunt_settings.hint_button_text|default:"💡 راهنمایی: بلیت این صفحه کجاست؟" }}{% if hunt_hint_used %} (استفاده شد){% elif hunt_unlocked %} (دیگر لازم نیست){% endif %}</button>
+    </form>
+    <p class="huntbar__hint-note">{{ hunt_settings.hint_note|default:"راهنما فقط یک‌بار برای هر مرورگر قابل استفاده است." }}</p>
+    <div class="huntbar__checklist">
+      <strong>{{ hunt_settings.checklist_title|default:"بلیت‌های پیدا شده" }}</strong>
+      <ul class="huntlist">
+        {% for item in hunt_pages %}
+        <li class="{% if item.found %}is-found{% endif %}" data-hunt-page="{{ item.key }}">
+          <a href="{{ item.url }}"><span class="huntlist__box" aria-hidden="true">{% if item.found %}✅{% else %}⬜{% endif %}</span>{{ item.label }}</a>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    <div class="huntbar__wheel-preview">
+      <strong>{{ hunt_settings.wheel_preview_title|default:"نمونه‌ی گردونه‌ی شانس" }}</strong>
+      <div class="huntbar__sample-disc" aria-hidden="true"></div>
+      <p>{{ hunt_settings.wheel_preview_text|default:"گردونه‌ی شانس (بعد از ۵ بلیت): تخفیف ۲ تا ۴٪، و یه خونه هم «پوچ»ه 😉 چرخش اول نمایشی و آزمایشی است و یک شانس واقعی بعد از آن داری." }}</p>
+    </div>
+    <section class="huntbar__wheel" id="hunt-wheel" data-hunt-wheel {% if not hunt_unlocked %}hidden{% endif %} aria-label="گردونه شانس ملویا">
+      <strong>{{ hunt_settings.wheel_open_title|default:"🎡 گردونه باز شد!" }}</strong>
+      {% if hunt_prizes %}
+      <div class="wheel wheel--compact" id="hunt-wheel-box">
+        <div class="wheel__pointer" aria-hidden="true"></div>
+        <canvas id="hunt-wheel-canvas" width="520" height="520" role="img" aria-label="گردونه شانس ملویا"></canvas>
+      </div>
+      <form class="wheel__form wheel__form--compact" id="hunt-spin-form" method="post" action="{% url 'wheel:spin' %}">
+        {% csrf_token %}
+        <label class="sr" for="hunt-spin-phone">شماره موبایل</label>
+        <input class="input" id="hunt-spin-phone" name="phone" type="tel" inputmode="tel" dir="ltr" placeholder="{{ hunt_settings.phone_placeholder|default:'09123456789' }}" value="{{ hunt_spin_phone|default:'' }}" {% if hunt_spins_used %}readonly{% endif %} required>
+        <button class="btn btn--gold btn--sm" id="hunt-spin-btn" type="submit" {% if not hunt_spins_left %}disabled{% endif %}>{{ hunt_settings.spin_button_text|default:"بچرخون" }}</button>
+      </form>
+      {% if hunt_settings.celebration_sound_enabled %}<button type="button" class="btn btn--ghost btn--sm wheel__mute" id="hunt-wheel-mute" aria-pressed="false">🔊 صدای جشن: روشن</button>{% endif %}
+      <div class="huntbar__wheel-result" id="hunt-spin-result" hidden role="status" aria-live="polite"></div>
+      {{ hunt_prizes|json_script:"hunt-prizes-data" }}
+      {{ hunt_settings_data|json_script:"hunt-settings-data" }}
+      {% else %}
+      <p class="muted">جایزه‌های گردونه هنوز تنظیم نشده‌اند؛ بعداً دوباره سر بزن.</p>
+      {% endif %}
+    </section>
+  </div>
+  <button class="huntbar__pill" type="button" aria-expanded="false" aria-controls="hunt-panel" aria-label="🎡 بلیت‌ها رو پیدا کن">
+    <span aria-hidden="true">🎡</span><strong>بلیت‌ها رو پیدا کن!</strong><span class="huntbar__pill-count" data-hunt-count>{{ hunt_found|fa }}/{{ hunt_total|fa }}</span>
+  </button>
+</div>
+{% endif %}
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<script src="{% static 'js/site.js' %}" defer fetchpriority="low"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

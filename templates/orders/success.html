@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load melvia %}
+{% block title %}سفارش ثبت شد | ملویا{% endblock %}
+{% block content %}
+<section class="wrap narrow section center">
+  <h1 class="page-title">سفارش شما ثبت شد</h1>
+  <div class="card">
+    <p>کد رهگیری سفارش</p>
+    <p class="code" dir="ltr">{{ order.tracking_code }}</p>
+    <p class="muted">این کد و شماره موبایلی که ثبت کرده‌اید را برای پیگیری نگه دارید.</p>
+    <dl class="totals"><div><dt>مبلغ نهایی</dt><dd>{{ order.total|toman }}</dd></div></dl>
+    <p class="hint">پرداخت آنلاین انجام نشده است. {% if order.payment_method == "card_to_card" %}برای پرداخت کارت‌به‌کارت، مبلغ را طبق اطلاعات زیر واریز کنید؛ پرداخت پس از بررسی مدیر تأیید می‌شود.{% else %}مبلغ هنگام تحویل پرداخت می‌شود.{% endif %}</p>
+    {% if order.payment_method == "card_to_card" %}
+      {% if cfg.card_to_card_info %}<pre class="bank">{{ cfg.card_to_card_info }}</pre>{% else %}<p class="warn">اطلاعات کارت هنوز توسط مدیر ثبت نشده است؛ از طریق تیکت پشتیبانی هماهنگ کنید.</p>{% endif %}
+    {% endif %}
+    <p><a class="btn btn--gold" href="{% url 'orders:track' %}">پیگیری سفارش</a> <a class="btn btn--ghost" href="{% url 'core:home' %}">بازگشت به فروشگاه</a></p>
+  </div>
+</section>
+{% endblock %}

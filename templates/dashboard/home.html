@@ -1,0 +1,26 @@
+{% extends "dashboard/base.html" %}
+{% load melvia %}
+{% block title %}داشبورد{% endblock %}
+{% block content %}
+<h1>داشبورد</h1>
+<div class="cards">
+  <div class="stat"><span>فروش امروز</span><b>{{ today_sales|toman }}</b></div>
+  <div class="stat"><span>کل سفارش‌ها</span><b>{{ total_orders|number }}</b></div>
+  <div class="stat"><span>سفارش‌های جدید</span><b>{{ new_orders|number }}</b></div>
+  <div class="stat"><span>تیکت‌های باز</span><b>{{ open_tickets|number }}</b></div>
+  <div class="stat"><span>کالاهای کم‌موجود</span><b>{{ low_stock_count|number }}</b></div>
+  <div class="stat"><span>محصولات منتشرشده</span><b>{{ total_products|number }}</b></div>
+  <div class="stat"><span>پیش‌نویس‌های محصول</span><b>{{ draft_products|number }}</b></div>
+</div>
+<div class="panel"><h2>فروش ۱۴ روز اخیر (تومان)</h2><div id="chart" class="chart" role="img" aria-label="نمودار فروش"></div></div>
+<div class="two">
+  <div class="panel"><h2>سفارش‌های اخیر</h2>
+    <div class="tablewrap"><table><thead><tr><th>کد</th><th>مشتری</th><th>مبلغ</th><th>وضعیت</th></tr></thead><tbody>
+    {% for o in recent_orders %}<tr><td><a href="{% url 'dashboard:order_detail' o.pk %}" dir="ltr">{{ o.tracking_code }}</a></td><td>{{ o.full_name|default:"—" }}</td><td>{{ o.total|toman }}</td><td>{{ o.get_status_display }}</td></tr>
+    {% empty %}<tr><td colspan="4" class="muted">هنوز سفارشی ثبت نشده است.</td></tr>{% endfor %}</tbody></table></div></div>
+  <div class="panel"><h2>موجودی کم</h2>
+    <ul class="plain">{% for name, stock in low_stock %}<li><span>{{ name }}</span><b>{{ stock|number }}</b></li>{% empty %}<li class="muted">کالای کم‌موجودی وجود ندارد.</li>{% endfor %}</ul>
+    <a href="{% url 'dashboard:inventory' %}">مدیریت انبار</a></div>
+</div>
+{{ chart|json_script:"chart-data" }}
+{% endblock %}
